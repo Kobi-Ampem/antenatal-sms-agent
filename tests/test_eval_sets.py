@@ -29,7 +29,7 @@ def test_test_set_is_frozen():
 
 
 def test_labels_follow_the_guide():
-    for row in load("test.jsonl"):
+    for row in load("test.jsonl") + load("dev.jsonl"):
         assert row["level"] in LEVELS and row["kind"] in KINDS, row
         if row["level"] == "none":
             assert row["sign"] is None, row
@@ -42,6 +42,12 @@ def test_labels_follow_the_guide():
 
 
 def test_ids_and_texts_are_unique():
-    rows = load("test.jsonl")
-    assert len({r["id"] for r in rows}) == len(rows)
-    assert len({r["text"].lower() for r in rows}) == len(rows)
+    for name in ("test.jsonl", "dev.jsonl"):
+        rows = load(name)
+        assert len({r["id"] for r in rows}) == len(rows)
+        assert len({r["text"].lower() for r in rows}) == len(rows)
+
+
+def test_dev_and_test_sets_do_not_overlap():
+    test_texts = {r["text"].lower() for r in load("test.jsonl")}
+    assert not [r["text"] for r in load("dev.jsonl") if r["text"].lower() in test_texts]

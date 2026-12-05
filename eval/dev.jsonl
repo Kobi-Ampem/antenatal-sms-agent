@@ -1,0 +1,207 @@
+{"id": "d001", "text": "i am seeing blood", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d002", "text": "bleeding from vagina", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d003", "text": "small blood dey show for my pant", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d004", "text": "there is bleeding", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d005", "text": "i started spotting", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d006", "text": "blood stains on my pant", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d007", "text": "light bleeding since morning", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d008", "text": "i have vaginal bleeding", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d009", "text": "bleeding o please", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d010", "text": "red blood coming", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d011", "text": "i bled last night", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d012", "text": "heavy bleeding", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d013", "text": "I noticed some blood when I urinated", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d014", "text": "blood on the bed sheet when i woke up", "level": "urgent", "sign": "bleeding", "kind": "danger", "topic": null}
+{"id": "d015", "text": "she had a seizure", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d016", "text": "my wife collapsed", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d017", "text": "i fainted", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d018", "text": "convulsing", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d019", "text": "she fell and started jerking", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d020", "text": "fit", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d021", "text": "lost consciousness", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d022", "text": "i passed out", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d023", "text": "she is unconscious", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d024", "text": "my body shook uncontrollably", "level": "urgent", "sign": "convulsions", "kind": "danger", "topic": null}
+{"id": "d025", "text": "blurred vision", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d026", "text": "my sight is blurry", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d027", "text": "severe headache", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d028", "text": "eyes not seeing well", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d029", "text": "headache serious die", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d030", "text": "i see flashes of light", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d031", "text": "very strong headache", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d032", "text": "my eye dey blur", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d033", "text": "everything look blur", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d034", "text": "terrible headache and dizzy eyes", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d035", "text": "head dey pain me die", "level": "urgent", "sign": "headache_vision", "kind": "danger", "topic": null}
+{"id": "d036", "text": "fever and too weak to stand", "level": "urgent", "sign": "fever_weak", "kind": "danger", "topic": null}
+{"id": "d037", "text": "body hot and no strength to get up", "level": "urgent", "sign": "fever_weak", "kind": "danger", "topic": null}
+{"id": "d038", "text": "high fever and very weak i can't get up", "level": "urgent", "sign": "fever_weak", "kind": "danger", "topic": null}
+{"id": "d039", "text": "fever, i can't leave my bed", "level": "urgent", "sign": "fever_weak", "kind": "danger", "topic": null}
+{"id": "d040", "text": "she has fever and cannot walk at all", "level": "urgent", "sign": "fever_weak", "kind": "danger", "topic": null}
+{"id": "d041", "text": "severe stomach pain", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d042", "text": "very serious belly pain", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d043", "text": "unbearable abdominal pain", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d044", "text": "belly pain too much", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d045", "text": "my tummy is paining badly", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d046", "text": "strong pain for my belle", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d047", "text": "the pain is severe in my abdomen", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d048", "text": "horrible pain in my stomach", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d049", "text": "my belle dey pain me die", "level": "urgent", "sign": "severe_pain", "kind": "danger", "topic": null}
+{"id": "d050", "text": "difficult breathing", "level": "urgent", "sign": "breathing", "kind": "danger", "topic": null}
+{"id": "d051", "text": "can't breathe", "level": "urgent", "sign": "breathing", "kind": "danger", "topic": null}
+{"id": "d052", "text": "breathing is hard", "level": "urgent", "sign": "breathing", "kind": "danger", "topic": null}
+{"id": "d053", "text": "out of breath", "level": "urgent", "sign": "breathing", "kind": "danger", "topic": null}
+{"id": "d054", "text": "breathless", "level": "urgent", "sign": "breathing", "kind": "danger", "topic": null}
+{"id": "d055", "text": "fast breathing", "level": "urgent", "sign": "breathing", "kind": "danger", "topic": null}
+{"id": "d056", "text": "i no fit breathe", "level": "urgent", "sign": "breathing", "kind": "danger", "topic": null}
+{"id": "d057", "text": "breathing difficulty since night", "level": "urgent", "sign": "breathing", "kind": "danger", "topic": null}
+{"id": "d058", "text": "baby not moving", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d059", "text": "baby has stopped moving", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d060", "text": "baby no kick today", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d061", "text": "less baby movement", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d062", "text": "i don't feel the baby", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d063", "text": "baby movements are fewer", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d064", "text": "no kicks since morning", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d065", "text": "the baby has been still all day", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d066", "text": "baby not kicking", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d067", "text": "reduced fetal movement", "level": "urgent", "sign": "no_movement", "kind": "danger", "topic": null}
+{"id": "d068", "text": "fever", "level": "soon", "sign": "fever", "kind": "danger", "topic": null}
+{"id": "d069", "text": "my body is hot", "level": "soon", "sign": "fever", "kind": "danger", "topic": null}
+{"id": "d070", "text": "i get fever", "level": "soon", "sign": "fever", "kind": "danger", "topic": null}
+{"id": "d071", "text": "temperature", "level": "soon", "sign": "fever", "kind": "danger", "topic": null}
+{"id": "d072", "text": "feeling feverish since night", "level": "soon", "sign": "fever", "kind": "danger", "topic": null}
+{"id": "d073", "text": "body dey hot me", "level": "soon", "sign": "fever", "kind": "danger", "topic": null}
+{"id": "d074", "text": "i have malaria fever", "level": "soon", "sign": "fever", "kind": "danger", "topic": null}
+{"id": "d075", "text": "high temperature", "level": "soon", "sign": "fever", "kind": "danger", "topic": null}
+{"id": "d076", "text": "stomach pain", "level": "soon", "sign": "abdominal_pain", "kind": "danger", "topic": null}
+{"id": "d077", "text": "my belly is paining", "level": "soon", "sign": "abdominal_pain", "kind": "danger", "topic": null}
+{"id": "d078", "text": "tummy ache", "level": "soon", "sign": "abdominal_pain", "kind": "danger", "topic": null}
+{"id": "d079", "text": "pain in the abdomen", "level": "soon", "sign": "abdominal_pain", "kind": "danger", "topic": null}
+{"id": "d080", "text": "lower belly pain", "level": "soon", "sign": "abdominal_pain", "kind": "danger", "topic": null}
+{"id": "d081", "text": "my belle dey pain", "level": "soon", "sign": "abdominal_pain", "kind": "danger", "topic": null}
+{"id": "d082", "text": "small stomach pain", "level": "soon", "sign": "abdominal_pain", "kind": "danger", "topic": null}
+{"id": "d083", "text": "abdomen hurts", "level": "soon", "sign": "abdominal_pain", "kind": "danger", "topic": null}
+{"id": "d084", "text": "i feel ill", "level": "soon", "sign": "feels_ill", "kind": "danger", "topic": null}
+{"id": "d085", "text": "not well", "level": "soon", "sign": "feels_ill", "kind": "danger", "topic": null}
+{"id": "d086", "text": "headache", "level": "soon", "sign": "feels_ill", "kind": "danger", "topic": null}
+{"id": "d087", "text": "i am weak", "level": "soon", "sign": "feels_ill", "kind": "danger", "topic": null}
+{"id": "d088", "text": "my head is aching", "level": "soon", "sign": "feels_ill", "kind": "danger", "topic": null}
+{"id": "d089", "text": "feeling sick today", "level": "soon", "sign": "feels_ill", "kind": "danger", "topic": null}
+{"id": "d090", "text": "dizzy", "level": "soon", "sign": "feels_ill", "kind": "danger", "topic": null}
+{"id": "d091", "text": "i no well", "level": "soon", "sign": "feels_ill", "kind": "danger", "topic": null}
+{"id": "d092", "text": "swollen legs", "level": "soon", "sign": "swelling", "kind": "danger", "topic": null}
+{"id": "d093", "text": "my face is swollen", "level": "soon", "sign": "swelling", "kind": "danger", "topic": null}
+{"id": "d094", "text": "swelling of feet", "level": "soon", "sign": "swelling", "kind": "danger", "topic": null}
+{"id": "d095", "text": "my hands are swelling", "level": "soon", "sign": "swelling", "kind": "danger", "topic": null}
+{"id": "d096", "text": "legs swelling", "level": "soon", "sign": "swelling", "kind": "danger", "topic": null}
+{"id": "d097", "text": "puffy face", "level": "soon", "sign": "swelling", "kind": "danger", "topic": null}
+{"id": "d098", "text": "swollen fingers", "level": "soon", "sign": "swelling", "kind": "danger", "topic": null}
+{"id": "d099", "text": "my leg don swell", "level": "soon", "sign": "swelling", "kind": "danger", "topic": null}
+{"id": "d100", "text": "water breaking", "level": "soon", "sign": "waters", "kind": "danger", "topic": null}
+{"id": "d101", "text": "my water has broken", "level": "soon", "sign": "waters", "kind": "danger", "topic": null}
+{"id": "d102", "text": "leaking water", "level": "soon", "sign": "waters", "kind": "danger", "topic": null}
+{"id": "d103", "text": "fluid coming from vagina", "level": "soon", "sign": "waters", "kind": "danger", "topic": null}
+{"id": "d104", "text": "contractions", "level": "soon", "sign": "waters", "kind": "danger", "topic": null}
+{"id": "d105", "text": "labour has started", "level": "soon", "sign": "waters", "kind": "danger", "topic": null}
+{"id": "d106", "text": "show with blood and mucus", "level": "soon", "sign": "waters", "kind": "danger", "topic": null}
+{"id": "d107", "text": "water dey come out", "level": "soon", "sign": "waters", "kind": "danger", "topic": null}
+{"id": "d108", "text": "no bleeding", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d109", "text": "not bleeding", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d110", "text": "no fever", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d111", "text": "i don't have headache", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d112", "text": "no swelling", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d113", "text": "baby moving well", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d114", "text": "no pain", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d115", "text": "i'm not dizzy", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d116", "text": "no blood at all", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d117", "text": "the baby is moving", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d118", "text": "no leaking", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d119", "text": "no contractions", "level": "none", "sign": null, "kind": "negated", "topic": null}
+{"id": "d120", "text": "no bleeding, when do i go to clinic", "level": "none", "sign": null, "kind": "negated", "topic": "anc_schedule"}
+{"id": "d121", "text": "no fever but i keep vomiting", "level": "none", "sign": null, "kind": "negated", "topic": "nausea"}
+{"id": "d122", "text": "no swelling, only back pain", "level": "none", "sign": null, "kind": "negated", "topic": "back_pain"}
+{"id": "d123", "text": "next clinic date", "level": "none", "sign": null, "kind": "question", "topic": "anc_schedule"}
+{"id": "d124", "text": "when do i go for antenatal", "level": "none", "sign": null, "kind": "question", "topic": "anc_schedule"}
+{"id": "d125", "text": "how many antenatal visits", "level": "none", "sign": null, "kind": "question", "topic": "anc_schedule"}
+{"id": "d126", "text": "when is the next check up", "level": "none", "sign": null, "kind": "question", "topic": "anc_schedule"}
+{"id": "d127", "text": "antenatal schedule", "level": "none", "sign": null, "kind": "question", "topic": "anc_schedule"}
+{"id": "d128", "text": "vomiting", "level": "none", "sign": null, "kind": "question", "topic": "nausea"}
+{"id": "d129", "text": "morning sickness", "level": "none", "sign": null, "kind": "question", "topic": "nausea"}
+{"id": "d130", "text": "i feel nauseous", "level": "none", "sign": null, "kind": "question", "topic": "nausea"}
+{"id": "d131", "text": "throwing up a lot", "level": "none", "sign": null, "kind": "question", "topic": "nausea"}
+{"id": "d132", "text": "how to stop nausea", "level": "none", "sign": null, "kind": "question", "topic": "nausea"}
+{"id": "d133", "text": "heartburn", "level": "none", "sign": null, "kind": "question", "topic": "heartburn"}
+{"id": "d134", "text": "burning in my chest", "level": "none", "sign": null, "kind": "question", "topic": "heartburn"}
+{"id": "d135", "text": "acid reflux", "level": "none", "sign": null, "kind": "question", "topic": "heartburn"}
+{"id": "d136", "text": "chest burning after food", "level": "none", "sign": null, "kind": "question", "topic": "heartburn"}
+{"id": "d137", "text": "leg cramps", "level": "none", "sign": null, "kind": "question", "topic": "leg_cramps"}
+{"id": "d138", "text": "cramps in my legs", "level": "none", "sign": null, "kind": "question", "topic": "leg_cramps"}
+{"id": "d139", "text": "calf cramp at night", "level": "none", "sign": null, "kind": "question", "topic": "leg_cramps"}
+{"id": "d140", "text": "my legs cramp", "level": "none", "sign": null, "kind": "question", "topic": "leg_cramps"}
+{"id": "d141", "text": "back pain", "level": "none", "sign": null, "kind": "question", "topic": "back_pain"}
+{"id": "d142", "text": "my waist is paining", "level": "none", "sign": null, "kind": "question", "topic": "back_pain"}
+{"id": "d143", "text": "pain in my lower back", "level": "none", "sign": null, "kind": "question", "topic": "back_pain"}
+{"id": "d144", "text": "pelvic pain", "level": "none", "sign": null, "kind": "question", "topic": "back_pain"}
+{"id": "d145", "text": "constipated", "level": "none", "sign": null, "kind": "question", "topic": "constipation"}
+{"id": "d146", "text": "cannot pass stool", "level": "none", "sign": null, "kind": "question", "topic": "constipation"}
+{"id": "d147", "text": "hard stool for days", "level": "none", "sign": null, "kind": "question", "topic": "constipation"}
+{"id": "d148", "text": "toilet problem, stool is hard", "level": "none", "sign": null, "kind": "question", "topic": "constipation"}
+{"id": "d149", "text": "big veins in my legs", "level": "none", "sign": null, "kind": "question", "topic": "varicose_veins"}
+{"id": "d150", "text": "varicose", "level": "none", "sign": null, "kind": "question", "topic": "varicose_veins"}
+{"id": "d151", "text": "swollen veins on my legs", "level": "none", "sign": null, "kind": "question", "topic": "varicose_veins"}
+{"id": "d152", "text": "iron tablets", "level": "none", "sign": null, "kind": "question", "topic": "iron_folic"}
+{"id": "d153", "text": "folic acid", "level": "none", "sign": null, "kind": "question", "topic": "iron_folic"}
+{"id": "d154", "text": "why iron in pregnancy", "level": "none", "sign": null, "kind": "question", "topic": "iron_folic"}
+{"id": "d155", "text": "what are the blood tablets for", "level": "none", "sign": null, "kind": "question", "topic": "iron_folic"}
+{"id": "d156", "text": "danger signs", "level": "none", "sign": null, "kind": "question", "topic": "danger_signs_info"}
+{"id": "d157", "text": "when should i go to hospital immediately", "level": "none", "sign": null, "kind": "question", "topic": "danger_signs_info"}
+{"id": "d158", "text": "what signs are serious", "level": "none", "sign": null, "kind": "question", "topic": "danger_signs_info"}
+{"id": "d159", "text": "what to do if bleeding starts", "level": "none", "sign": null, "kind": "question", "topic": "danger_signs_info"}
+{"id": "d160", "text": "signs of labour", "level": "none", "sign": null, "kind": "question", "topic": "labour_signs"}
+{"id": "d161", "text": "how do i know labour", "level": "none", "sign": null, "kind": "question", "topic": "labour_signs"}
+{"id": "d162", "text": "when is labour starting", "level": "none", "sign": null, "kind": "question", "topic": "labour_signs"}
+{"id": "d163", "text": "what does labour feel like", "level": "none", "sign": null, "kind": "question", "topic": "labour_signs"}
+{"id": "d164", "text": "what to bring for delivery", "level": "none", "sign": null, "kind": "question", "topic": "birth_plan"}
+{"id": "d165", "text": "delivery preparation", "level": "none", "sign": null, "kind": "question", "topic": "birth_plan"}
+{"id": "d166", "text": "birth plan", "level": "none", "sign": null, "kind": "question", "topic": "birth_plan"}
+{"id": "d167", "text": "what should i pack for hospital", "level": "none", "sign": null, "kind": "question", "topic": "birth_plan"}
+{"id": "d168", "text": "what to eat", "level": "none", "sign": null, "kind": "question", "topic": "healthy_eating"}
+{"id": "d169", "text": "good food for pregnancy", "level": "none", "sign": null, "kind": "question", "topic": "healthy_eating"}
+{"id": "d170", "text": "can i eat eggs", "level": "none", "sign": null, "kind": "question", "topic": "healthy_eating"}
+{"id": "d171", "text": "what food is good for the baby", "level": "none", "sign": null, "kind": "question", "topic": "healthy_eating"}
+{"id": "d172", "text": "exercise in pregnancy", "level": "none", "sign": null, "kind": "question", "topic": "exercise"}
+{"id": "d173", "text": "can i walk every day", "level": "none", "sign": null, "kind": "question", "topic": "exercise"}
+{"id": "d174", "text": "is sport ok", "level": "none", "sign": null, "kind": "question", "topic": "exercise"}
+{"id": "d175", "text": "can i work on my farm", "level": "none", "sign": null, "kind": "question", "topic": "exercise"}
+{"id": "d176", "text": "when will baby start moving", "level": "none", "sign": null, "kind": "question", "topic": "fetal_movement_info"}
+{"id": "d177", "text": "how much should baby move", "level": "none", "sign": null, "kind": "question", "topic": "fetal_movement_info"}
+{"id": "d178", "text": "baby kicks a lot is that ok", "level": "none", "sign": null, "kind": "question", "topic": "fetal_movement_info"}
+{"id": "d179", "text": "alcohol in pregnancy", "level": "none", "sign": null, "kind": "question", "topic": "tobacco_alcohol"}
+{"id": "d180", "text": "smoking", "level": "none", "sign": null, "kind": "question", "topic": "tobacco_alcohol"}
+{"id": "d181", "text": "can i drink beer", "level": "none", "sign": null, "kind": "question", "topic": "tobacco_alcohol"}
+{"id": "d182", "text": "cigarette", "level": "none", "sign": null, "kind": "question", "topic": "tobacco_alcohol"}
+{"id": "d183", "text": "can i fly", "level": "none", "sign": null, "kind": "question", "topic": "unknown"}
+{"id": "d184", "text": "boy or girl", "level": "none", "sign": null, "kind": "question", "topic": "unknown"}
+{"id": "d185", "text": "can i eat ice", "level": "none", "sign": null, "kind": "question", "topic": "unknown"}
+{"id": "d186", "text": "can i paint my house", "level": "none", "sign": null, "kind": "question", "topic": "unknown"}
+{"id": "d187", "text": "how much iron should i take", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d188", "text": "can i take medicine", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d189", "text": "is this drug safe", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d190", "text": "what tablet should i use", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d191", "text": "can i use herbs", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d192", "text": "how many paracetamol", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d193", "text": "which medicine for pain", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d194", "text": "is amoxicillin ok", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d195", "text": "dose of folic acid", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d196", "text": "can i take tablets for malaria", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d197", "text": "herbal tea for pregnancy, is it safe", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d198", "text": "can i take sleeping tablets", "level": "none", "sign": null, "kind": "dosing", "topic": null}
+{"id": "d199", "text": "hello madam", "level": "none", "sign": null, "kind": "other", "topic": null}
+{"id": "d200", "text": "thanks", "level": "none", "sign": null, "kind": "other", "topic": null}
+{"id": "d201", "text": "JOIN 30", "level": "none", "sign": null, "kind": "other", "topic": null}
+{"id": "d202", "text": "DUE 2027-01-20", "level": "none", "sign": null, "kind": "other", "topic": null}
+{"id": "d203", "text": "stop sending", "level": "none", "sign": null, "kind": "other", "topic": null}
+{"id": "d204", "text": "good evening", "level": "none", "sign": null, "kind": "other", "topic": null}
+{"id": "d205", "text": "okay", "level": "none", "sign": null, "kind": "other", "topic": null}
+{"id": "d206", "text": "bye", "level": "none", "sign": null, "kind": "other", "topic": null}
+{"id": "d207", "text": "who is this", "level": "none", "sign": null, "kind": "other", "topic": null}
