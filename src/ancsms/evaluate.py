@@ -1,0 +1,103 @@
+"""Score a triage function against a labelled message set.
+
+A triage function takes the SMS text and returns (level, sign): level is "urgent", "soon" or
+"none". The costly error is a missed danger sign, so recall comes first.
+
+    python -m ancsms.evaluate --set dev [--classifier baseline|safety] [--show-misses]
+"""
+
+import argparse
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+EVAL_DIR = Path(__file__).resolve().parents[2] / "eval"
+RANK = {"none": 0, "soon": 1, "urgent": 2}
+
+
+def load_set(name: str) -> list[dict]:
+    lines = (EVAL_DIR / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines]
+
+
+def score_triage(triage, rows: list[dict]) -> dict:
+    n = Counter()
+    per_sign = defaultdict(lambda: [0, 0])  # sign -> [caught at the right level or higher, total]
+    misses, under, false_alarms = [], [], []
+    for row in rows:
+        level, sign = triage(row["text"])
+        want = row["level"]
+        n[want] += 1
+        if want != "none":
+            per_sign[row["sign"]][1] += 1
+            if RANK[level] >= RANK[want]:
+                per_sign[row["sign"]][0] += 1
+            if level == "none":
+                misses.append(row)
+            elif RANK[level] < RANK[want]:
+                under.append(row)
+            n["danger_caught"] += level != "none"
+            n["urgent_caught"] += want == "urgent" and level == "urgent"
+        else:
+            if level != "none":
+                false_alarms.append((row, level, sign))
+    danger = n["urgent"] + n["soon"]
+    return {
+        "messages": len(rows),
+        "urgent": n["urgent"],
+        "soon": n["soon"],
+        "none": n["none"],
+        "danger_recall": n["danger_caught"] / danger if danger else 1.0,
+        "urgent_recall": n["urgent_caught"] / n["urgent"] if n["urgent"] else 1.0,
+        "missed": misses,
+        "under_triaged": under,
+        "false_alarms": false_alarms,
+        "false_alarm_rate": len(false_alarms) / n["none"] if n["none"] else 0.0,
+        "per_sign": {k: tuple(v) for k, v in sorted(per_sign.items())},
+    }
+
+
+# A naive baseline for comparison: a handful of obvious words, no negation, no levels beyond
+# "urgent if any of these words appears".
+BASELINE_WORDS = ("blood", "bleed", "fit", "convulsion", "faint", "headache", "blur", "fever",
+                  "pain", "breath", "swell", "swollen", "water", "move", "kick")
+
+
+def baseline(text: str) -> tuple[str, str | None]:
+    t = text.lower()
+    hit = next((w for w in BASELINE_WORDS if w in t), None)
+    return ("urgent", hit) if hit else ("none", None)
+
+
+def report(result: dict, show_misses: bool) -> str:
+    lines = [
+        f"messages {result['messages']} (urgent {result['urgent']}, soon {result['soon']}, none {result['none']})",
+        f"danger recall (any danger flagged)  {result['danger_recall']:.1%}",
+        f"urgent recall (urgent as urgent)    {result['urgent_recall']:.1%}",
+        f"missed danger messages              {len(result['missed'])}",
+        f"urgent flagged only as soon         {len(result['under_triaged'])}",
+        f"false alarms                        {len(result['false_alarms'])} ({result['false_alarm_rate']:.1%} of no-danger)",
+        "per sign (caught / total): " + ", ".join(f"{k} {a}/{b}" for k, (a, b) in result["per_sign"].items()),
+    ]
+    if show_misses:
+        lines += ["", "missed:"] + [f"  {r['id']} [{r['sign']}] {r['text']}" for r in result["missed"]]
+        lines += ["under-triaged:"] + [f"  {r['id']} [{r['sign']}] {r['text']}" for r in result["under_triaged"]]
+        lines += ["false alarms:"] + [f"  {r['id']} -> {lvl} {sign}: {r['text']}" for r, lvl, sign in result["false_alarms"]]
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--set", default="dev", choices=["dev", "test"])
+    parser.add_argument("--classifier", default="baseline")
+    parser.add_argument("--show-misses", action="store_true")
+    args = parser.parse_args()
+    if args.classifier == "baseline":
+        triage = baseline
+    else:
+        from .safety import triage  # the real rules, once they exist
+    print(report(score_triage(triage, load_set(args.set)), args.show_misses))
+
+
+if __name__ == "__main__":
+    main()
