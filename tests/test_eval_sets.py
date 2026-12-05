@@ -1,0 +1,47 @@
+import hashlib
+import json
+from pathlib import Path
+
+EVAL = Path(__file__).resolve().parents[1] / "eval"
+
+# The test set was committed before any detection rule existed and must never change: a
+# changed hash means someone edited it, which would make every later score meaningless.
+TEST_SET_SHA256 = "75f0ff3615d7ef21ab23025177ab4c75d5ac44541a60c0e9a65c97382a973e00"
+
+LEVELS = {"urgent", "soon", "none"}
+SIGNS = {
+    "urgent": {"bleeding", "convulsions", "headache_vision", "fever_weak", "severe_pain", "breathing", "no_movement"},
+    "soon": {"fever", "abdominal_pain", "feels_ill", "swelling", "waters"},
+}
+KINDS = {"danger", "negated", "question", "dosing", "other"}
+TOPICS = {"anc_schedule", "nausea", "heartburn", "leg_cramps", "back_pain", "constipation", "varicose_veins",
+          "iron_folic", "danger_signs_info", "labour_signs", "birth_plan", "healthy_eating", "exercise",
+          "fetal_movement_info", "tobacco_alcohol", "unknown"}
+
+
+def load(name):
+    return [json.loads(line) for line in (EVAL / name).read_text(encoding="utf-8").splitlines()]
+
+
+def test_test_set_is_frozen():
+    digest = hashlib.sha256((EVAL / "test.jsonl").read_bytes()).hexdigest()
+    assert digest == TEST_SET_SHA256
+
+
+def test_labels_follow_the_guide():
+    for row in load("test.jsonl"):
+        assert row["level"] in LEVELS and row["kind"] in KINDS, row
+        if row["level"] == "none":
+            assert row["sign"] is None, row
+        else:
+            assert row["sign"] in SIGNS[row["level"]], row
+        if row["kind"] == "question":
+            assert row["topic"] in TOPICS, row
+        if row["topic"] is not None:
+            assert row["topic"] in TOPICS, row
+
+
+def test_ids_and_texts_are_unique():
+    rows = load("test.jsonl")
+    assert len({r["id"] for r in rows}) == len(rows)
+    assert len({r["text"].lower() for r in rows}) == len(rows)
