@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+*.sqlite3
+.env
+# Raw model outputs from live evaluation runs; summaries go in experiments/RESULTS.md.
+experiments/out/

@@ -1,0 +1,19 @@
+[project]
+name = "antenatal-sms-agent"
+version = "0.1.0"
+description = "SMS assistant for pregnant women on feature phones, with a deterministic danger-sign safety layer"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
