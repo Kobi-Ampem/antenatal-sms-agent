@@ -35,7 +35,7 @@ BELLY_PAIN = _any([
 ])
 SEVERE = _any([r"\bsevere\w*\b", r"\bserious\w*\b", r"\btoo much\b", r"\bunbearable\b", r"\bcant bear\b",
                r"\bvery bad\b", r"\bbadly\b", r"\bterrible\b", r"\bextreme\w*\b", r"\bwell well\b", r"\bdie\b",
-               r"\bstrong pass\b", r"\bhorrible\b", r"\bgetting worse\b", r"\bcant (?:walk|stand)\b",
+               r"\bstrong\b", r"\bhorrible\b", r"\bgetting worse\b", r"\bcant (?:walk|stand)\b",
                r"\bcannot (?:walk|stand)\b", r"\bsharp\b", r"\bpaa\b"])
 
 HEADACHE = _any([r"\bheadache\b", r"\bhead (?:is )?(?:aching|paining)\b", r"\bhead dey pain\b",

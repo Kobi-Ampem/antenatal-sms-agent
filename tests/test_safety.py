@@ -59,3 +59,7 @@ def test_negated_or_hypothetical(text):
 ])
 def test_negation_never_hides_a_real_report(text, level):
     assert triage(text)[0] == level
+
+
+def test_strong_belly_pain_is_severe():
+    assert triage("strong pain for my belly") == ("urgent", "severe_pain")
