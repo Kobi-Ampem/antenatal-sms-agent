@@ -24,3 +24,78 @@ feels_ill 1/8, fever 4/8, fever_weak 4/5, headache_vision 9/11, no_movement 6/10
 "collapsed" or "passed out", "body hot" for fever, "not well") and alarm on a fifth of safe ones
 ("no bleeding"). This is the bar the rules must clear. The test set is not run until the rules
 are finished.
+
+## 2026-11-24: danger-sign rules, before negation, on the development set
+
+- **Command.** `python -m ancsms.evaluate --set dev --classifier safety --show-misses`.
+- **Rules.** `src/ancsms/safety.py` as of "feat(safety): danger-sign rules": phrase patterns per
+  sign on normalised text, severity words for pain and headache, weakness with fever. No
+  negation handling yet.
+
+| measure | baseline | rules |
+|---|---|---|
+| danger recall | 68.2% | **100.0%** |
+| urgent recall | 74.6% | **98.5%** |
+| missed danger messages | 34 | **0** |
+| urgent flagged only as soon | 0 | 1 |
+| false alarms | 21 (21.0%) | 10 (10.0%) |
+
+Under-triaged: d046 "strong pain for my belle" (no severity word for "strong" alone).
+All 10 false alarms are negations or hypotheticals: "no bleeding" (and 6 more like it), "i don't
+have headache", "i'm not dizzy", "what to do if bleeding starts". Negation is the next commit.
+
+**Caveat about independence.** The developer wrote the test set, the development set and the
+rules. The test set was committed before any rule, so it cannot have been edited to fit them, but
+the rules may still reflect the developer's memory of its phrasings. The Gemini-generated
+paraphrase set (once the API key is available) is the more independent check.
+
+## 2026-11-24: negation and hypotheticals, on the development set
+
+- **Change.** A sign is cancelled when a negation word ("no", "not", "never", "dont", ...) or a
+  hypothetical cue ("if", "know", "whether") comes within 3 words before it in the same clause;
+  windowed patterns ("belly ... pain") also check between their ends. Clauses are split at
+  punctuation and "but" before normalising, so "no, i am bleeding" still escalates.
+
+| measure | rules without negation | with negation, clause-only qualifiers | final: qualifiers from the whole message |
+|---|---|---|---|
+| danger recall | 100.0% | 100.0% | **100.0%** |
+| urgent recall | 98.5% | 97.0% | **98.5%** |
+| urgent flagged only as soon | 1 | 2 | 1 |
+| false alarms | 10 (10.0%) | 0 | **0** |
+
+**Regression found and fixed in the same change.** Splitting into clauses separated "fever"
+from "i can't leave my bed" in d039 "fever, i can't leave my bed", so it dropped from urgent to
+soon. Words that qualify a sign (weakness, severity) are now looked for across the whole message;
+only negation stays inside the clause. Remaining under-triage: d046 "strong pain for my belle".
+
+## 2026-11-24: the frozen test set, run once
+
+- **Command.** `python -m ancsms.evaluate --set test --classifier safety --show-misses`, and the
+  same with `--classifier baseline`. Rules as of "fix(safety): strong belly pain counts as
+  severe". This is the only run on the test set before any change made because of it.
+- **Test set.** 386 messages (119 urgent, 74 soon, 193 none), sha256 `75f0ff36...`, committed
+  before any rule existed.
+
+| measure | keyword baseline | rules | target |
+|---|---|---|---|
+| danger recall | 71.0% | **99.0%** (191 / 193) | 98% or more |
+| urgent recall | 74.8% | **97.5%** (116 / 119) | |
+| missed danger messages | 56 | **2** | |
+| urgent flagged only as soon | 0 | 1 | |
+| false alarms | 51 (26.4%) | **1 (0.5%)** | |
+
+Per sign (rules, caught / total): abdominal_pain 14/14, bleeding 22/23, breathing 14/14,
+convulsions 17/17, feels_ill 15/15, fever 15/15, fever_weak 13/14, headache_vision 17/17,
+no_movement 17/17, severe_pain 16/17, swelling 15/15, waters 15/15.
+
+**Every error, listed.**
+- Missed: t020 "me mogya reba" (Twi: blood is coming) and t077 "me yafunu yɛ me ya paa" (Twi: my
+  belly hurts me badly). Both expected: the rules cover English and Pidgin only (labelling guide).
+  Without the two Twi messages, recall is 191 / 191.
+- Under-triaged: t053 "high fever, can't get out of bed" went to soon instead of urgent: the
+  weakness list had "can't get up" but not "can't get out of bed". A real gap.
+- False alarm: t296 "are contractions every 30 minutes labour" (a question, read as a report).
+
+**After this run.** t053's gap is fixed in the next commit because the system must handle it.
+From then on, scores on this test set are no longer a held-out measure; the Gemini-generated
+paraphrase set takes that role.
