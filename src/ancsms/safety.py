@@ -1,0 +1,154 @@
+"""Deterministic danger-sign detection (decision 0001). Runs on every message before any model.
+
+Signs and levels come from WHO PCPNC section C15 and the take-home sheet in section M (see
+docs/SOURCES.md and eval/LABELLING.md):
+  urgent: go to the facility immediately, day or night, without waiting;
+  soon:   go to the facility as soon as possible.
+The rules over-match on purpose: a false alarm costs the midwife a minute, a miss can cost a life.
+"""
+
+import re
+from dataclasses import dataclass
+
+from .normalise import normalise
+
+URGENT, SOON, NONE = "urgent", "soon", "none"
+RANK = {NONE: 0, SOON: 1, URGENT: 2}
+
+
+@dataclass(frozen=True)
+class Finding:
+    sign: str
+    level: str
+    phrase: str
+
+
+def _any(patterns):
+    return re.compile("|".join(f"(?:{p})" for p in patterns))
+
+
+# --- vocabulary -------------------------------------------------------------------------
+
+BELLY_PAIN = _any([
+    r"\bbelly\b(?:\s+\w+){0,4}?\s+(?:pain\w*|ache\w*|aching|hurt\w*|cramp\w*|turn)\b",
+    r"\b(?:pain\w*|ache\w*|aching|hurt\w*|cramp\w*)\b(?:\s+\w+){0,4}?\s+belly\b",
+])
+SEVERE = _any([r"\bsevere\w*\b", r"\bserious\w*\b", r"\btoo much\b", r"\bunbearable\b", r"\bcant bear\b",
+               r"\bvery bad\b", r"\bbadly\b", r"\bterrible\b", r"\bextreme\w*\b", r"\bwell well\b", r"\bdie\b",
+               r"\bstrong pass\b", r"\bhorrible\b", r"\bgetting worse\b", r"\bcant (?:walk|stand)\b",
+               r"\bcannot (?:walk|stand)\b", r"\bsharp\b", r"\bpaa\b"])
+
+HEADACHE = _any([r"\bheadache\b", r"\bhead (?:is )?(?:aching|paining)\b", r"\bhead dey pain\b",
+                 r"\bhead ache\b", r"\bhead (?:is )?pain\w*\b"])
+HEADACHE_SEVERE = _any([r"\bsevere\b", r"\bserious\w*\b", r"\bterrible\b", r"\bvery bad\b", r"\bvery strong\b",
+                        r"\bstrong\b", r"\bworst\b", r"\bdie\b", r"\bwell well\b", r"\bwont go away\b",
+                        r"\bno wan stop\b", r"\bcannot even open\b", r"\bcant even open\b"])
+VISION = _any([r"\bblur\w*\b", r"\bdim\b", r"\bsee(?:ing)? double\b", r"\bdouble vision\b", r"\bseeing stars\b",
+               r"\bsee stars\b", r"\bspots in front\b", r"\bflash\w*\b", r"\bcant see\b", r"\bcannot see\b",
+               r"\bnot seeing well\b", r"\bsight is not clear\b", r"\beyes? dey turn\b", r"\bsee light light\b",
+               r"\beyes? no dey see\b", r"\beyes? (?:are )?not seeing\b"])
+
+FEVER = _any([r"\bfever\w*\b", r"\btemperature\b", r"\bbody (?:is |dey )?hot\b", r"\bhot body\b",
+              r"\bhot and cold\b", r"\bchills\b", r"\bshivering\b", r"\bburning up\b"])
+TOO_WEAK = _any([r"\btoo weak\b", r"\bvery weak\b", r"\bno strength\b", r"\bweakness\b",
+                 r"\b(?:cant|cannot) (?:even )?(?:get up|stand|walk|sit|move|rise|leave)\b",
+                 r"\bkeep falling\b", r"\bcannot get up\b"])
+
+CONVULSION = _any([r"\bconvuls\w*\b", r"\bseizure\w*\b", r"\bfits\b", r"\b(?:had|having|has) a fit\b", r"^fit$",
+                   r"\bfaint(?:ed|ing|s)?\b", r"\bcollapse[ds]?\b", r"\bpassed out\b", r"\bblacked out\b",
+                   r"\b(?:lost|lose|losing) (?:consciousness|conscious)\b", r"\bunconscious\b", r"\bnot waking\b",
+                   r"\bjerk\w*\b", r"\b(?:shook|shaking) uncontrollably\b", r"\bdey shake\b",
+                   r"\bfell (?:down )?(?:and )?(?:was |started )?shaking\b", r"\bshaking and (?:her|his|my) eyes\b"])
+
+BREATHING = _any([r"\b(?:cant|cannot|no fit) breathe?\b", r"\b(?:cant|cannot) catch my breath\b",
+                  r"\bbreath dey cut\b", r"\bbreathless\b", r"\bout of breath\b", r"\bshort of breath\b",
+                  r"\bgasping\b", r"\bstruggling to breathe?\b",
+                  r"\b(?:difficult\w*|hard|fast|problem\w*|trouble)\b(?:\s+\w+){0,3}?\s+breath\w*\b",
+                  r"\bbreath\w*\b(?:\s+\w+){0,3}?\s+(?:difficult\w*|hard|fast|problem\w*)\b"])
+
+BLEEDING = _any([r"\bblood(?!\s+(?:tonic|pressure|test|tablets?|level|group|count))\w*\b", r"\bbleed\w*\b",
+                 r"\bbled\b", r"\bspotting\b"])
+
+MOVE_NOUN = re.compile(r"\b(?:baby|kick\w*|movement\w*|moving|move\w*)\b")
+MOVE_LESS = _any([r"\bnot (?:moving|move|kicking|kick)\b", r"\bno kick\w*\b", r"\bno movement\w*\b",
+                  r"\bstopped (?:moving|kicking)\b", r"\bstop (?:moving|kicking)\b", r"\bless\b", r"\breduced\b",
+                  r"\bfewer\b", r"\bquiet\b", r"\bstill all day\b", r"\bbeen still\b",
+                  r"\b(?:havent|have not|has not|hasnt) (?:felt|moved)\b", r"\bnot felt\b",
+                  r"\b(?:dont|do not|cant|cannot) feel\b", r"\bno dey (?:move|kick|feel)\b",
+                  r"\b(?:dont|doesnt) move\b", r"\bnot moved\b"])
+MOVE_STILL_FINE = re.compile(r"\bnot stop\w*\b|\bnever stop\w*\b")
+
+SWELLING = re.compile(r"\b(?:swell\w*|swollen|puffy|edema)\b")
+BODY_PART = re.compile(r"\b(?:feet|foot|legs?|ankles?|hands?|fingers?|face)\b|\bring no fit enter\b")
+
+WATERS = _any([r"\bwaters?\b(?:\s+\w+){0,3}?\s+(?:broke|broken|break\w*|burst|leak\w*|came out|coming|come out|"
+               r"don break)\b",
+               r"\bleak\w*\b(?:\s+\w+){0,2}?\s+(?:water|fluid)\b", r"\bleaking fluid\b",
+               r"\bfluid\b(?:\s+\w+){0,3}?\s+(?:come out|coming|leak\w*)\b", r"\bcontractions?\b",
+               r"\blabour (?:pains? )?(?:has )?started\b", r"\blabour pains\b", r"\bsticky discharge\b",
+               r"\bshow with blood\b"])
+
+FEELS_ILL = _any([r"\bnot (?:feeling|feel) (?:well|fine|good|ok)\b", r"\bdont feel (?:well|fine|good)\b",
+                  r"\bnot well\b", r"\bno well\b", r"\bfeel somehow\b",
+                  r"\b(?:feel|feeling|am) (?:sick|ill|unwell)\b", r"\bunwell\b", r"\bsick\b", r"\bweak\w*\b",
+                  r"\bdizz\w*\b", r"\bill\b"])
+
+
+# --- detection --------------------------------------------------------------------------
+
+def _first(pattern, text):
+    m = pattern.search(text)
+    return m.group(0) if m else None
+
+
+def detect(text: str) -> list[Finding]:
+    """Every danger sign the message reports, with the phrase that triggered it."""
+    t = normalise(text)
+    found = []
+
+    def add(sign, level, phrase):
+        if phrase:
+            found.append(Finding(sign, level, phrase))
+
+    add("bleeding", URGENT, _first(BLEEDING, t))
+    add("convulsions", URGENT, _first(CONVULSION, t))
+    add("breathing", URGENT, _first(BREATHING, t))
+
+    vision = _first(VISION, t)
+    headache = _first(HEADACHE, t)
+    if vision:
+        add("headache_vision", URGENT, vision)
+    elif headache:
+        add("headache_vision" if HEADACHE_SEVERE.search(t) else "feels_ill",
+            URGENT if HEADACHE_SEVERE.search(t) else SOON, headache)
+
+    fever = _first(FEVER, t)
+    if fever:
+        weak = TOO_WEAK.search(t)
+        add("fever_weak" if weak else "fever", URGENT if weak else SOON, fever)
+
+    pain = _first(BELLY_PAIN, t)
+    if pain:
+        severe = SEVERE.search(t)
+        add("severe_pain" if severe else "abdominal_pain", URGENT if severe else SOON, pain)
+
+    if MOVE_NOUN.search(t) and not MOVE_STILL_FINE.search(t):
+        add("no_movement", URGENT, _first(MOVE_LESS, t))
+
+    if not re.search(r"\bvein", t) and BODY_PART.search(t):
+        add("swelling", SOON, _first(SWELLING, t))
+
+    add("waters", SOON, _first(WATERS, t))
+
+    if not fever and not headache:
+        add("feels_ill", SOON, _first(FEELS_ILL, t))
+    return found
+
+
+def triage(text: str) -> tuple[str, str | None]:
+    """The most urgent level reported, and its sign (the first one found at that level)."""
+    findings = detect(text)
+    if not findings:
+        return NONE, None
+    best = max(findings, key=lambda f: RANK[f.level])
+    return best.level, best.sign
