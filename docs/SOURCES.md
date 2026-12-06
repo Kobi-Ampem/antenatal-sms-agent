@@ -19,7 +19,8 @@ World Health Organization, 2015 (WHO Africa Region edition dated Dec 2017).
 > She should go to the health centre as soon as possible if any of the following signs: fever.
 > abdominal pain. feels ill. swelling of fingers, face, legs.
 
-**Section M, take-home sheet for the woman, "When to seek care on danger signs" (PDF page 161):**
+**Sheet M2, "Care during pregnancy", the take-home sheet for the woman, "When to seek care on
+danger signs" (PDF page 162):**
 
 > Go to the hospital or health centre immediately, day or night, DO NOT wait, if any of the
 > following signs: vaginal bleeding, convulsions/fits, severe headaches with blurred vision,
@@ -27,12 +28,33 @@ World Health Organization, 2015 (WHO Africa Region edition dated Dec 2017).
 > Go to the health facility as soon as possible if any of the following signs: fever; abdominal
 > pain; water breaks and not in labour; feel ill; swollen fingers, face and legs.
 
+**Sheet M2, "Care for yourself during pregnancy" (PDF page 162):**
+
+> Eat more and healthier foods, including more fruits and vegetables, beans, meat, fish, eggs,
+> cheese, milk. Take iron tablets and any other supplements or medicines you have been given
+> every day as explained by the health worker. Rest when you can. Avoid lifting heavy objects.
+> Sleep under an insecticide treated bed net. Do not take medication unless prescribed at the
+> health facility. Do not drink alcohol or smoke.
+
+> Bring your home-based maternal record to every visit.
+
+The same sheet says "Visit the health centre at least 4 times during your pregnancy". That is
+the older model; WHO's 2016 recommendation E.7 (below) raised it to at least eight contacts, and
+this project follows the 2016 schedule.
+
 **Section C7, "If no fetal movement" (PDF page 49):** the health worker asks when the baby last
 moved and checks for fetal movement and heartbeat; no movement is assessed at the facility.
 This project therefore treats "the baby has stopped moving" as an urgent sign.
 
 **Section C15, "Advise on labour signs":** go to the facility or contact the birth attendant for
 a bloody sticky discharge, painful contractions every 20 minutes or less, or waters broken.
+Sheet M2 adds: "If these signs continue for 12 hours or more, you need to go immediately."
+
+**Section C14, "Develop a birth and emergency plan" (PDF page 56):** plan where to give birth,
+transport, costs and saving, who goes along and who looks after the home. If living far from the
+facility, go 2 to 3 weeks before the due date and stay near it. Bring the home-based maternal
+record, clean cloths for the baby, cloths or pads for after birth, clothes for mother and baby,
+and food and water.
 
 ## WHO recommendations on antenatal care for a positive pregnancy experience (2016), summary
 
@@ -63,7 +85,12 @@ contact 4: 30 weeks; contact 5: 34 weeks; contact 6: 36 weeks; contact 7: 38 wee
   immersion, can be used for the management of varicose veins and oedema in pregnancy, based on
   a woman's preferences and available options."
 
-**A.2.1:** daily oral iron and folic acid supplementation is recommended for pregnant women.
+**A.1.1:** "Counselling about healthy eating and keeping physically active during pregnancy is
+recommended for pregnant women to stay healthy and to prevent excessive weight gain during
+pregnancy."
+
+**A.2.1:** daily oral iron and folic acid supplementation is recommended for pregnant women, "to
+prevent maternal anaemia, puerperal sepsis, low birth weight, and preterm birth".
 The cards in this project say only that the midwife gives these tablets at antenatal care and
 explains how to take them: **no card ever gives a dose.**
 
