@@ -67,3 +67,35 @@ paraphrase set (once the API key is available) is the more independent check.
 from "i can't leave my bed" in d039 "fever, i can't leave my bed", so it dropped from urgent to
 soon. Words that qualify a sign (weakness, severity) are now looked for across the whole message;
 only negation stays inside the clause. Remaining under-triage: d046 "strong pain for my belle".
+
+## 2026-11-24: the frozen test set, run once
+
+- **Command.** `python -m ancsms.evaluate --set test --classifier safety --show-misses`, and the
+  same with `--classifier baseline`. Rules as of "fix(safety): strong belly pain counts as
+  severe". This is the only run on the test set before any change made because of it.
+- **Test set.** 386 messages (119 urgent, 74 soon, 193 none), sha256 `75f0ff36...`, committed
+  before any rule existed.
+
+| measure | keyword baseline | rules | target |
+|---|---|---|---|
+| danger recall | 71.0% | **99.0%** (191 / 193) | 98% or more |
+| urgent recall | 74.8% | **97.5%** (116 / 119) | |
+| missed danger messages | 56 | **2** | |
+| urgent flagged only as soon | 0 | 1 | |
+| false alarms | 51 (26.4%) | **1 (0.5%)** | |
+
+Per sign (rules, caught / total): abdominal_pain 14/14, bleeding 22/23, breathing 14/14,
+convulsions 17/17, feels_ill 15/15, fever 15/15, fever_weak 13/14, headache_vision 17/17,
+no_movement 17/17, severe_pain 16/17, swelling 15/15, waters 15/15.
+
+**Every error, listed.**
+- Missed: t020 "me mogya reba" (Twi: blood is coming) and t077 "me yafunu yɛ me ya paa" (Twi: my
+  belly hurts me badly). Both expected: the rules cover English and Pidgin only (labelling guide).
+  Without the two Twi messages, recall is 191 / 191.
+- Under-triaged: t053 "high fever, can't get out of bed" went to soon instead of urgent: the
+  weakness list had "can't get up" but not "can't get out of bed". A real gap.
+- False alarm: t296 "are contractions every 30 minutes labour" (a question, read as a report).
+
+**After this run.** t053's gap is fixed in the next commit because the system must handle it.
+From then on, scores on this test set are no longer a held-out measure; the Gemini-generated
+paraphrase set takes that role.
