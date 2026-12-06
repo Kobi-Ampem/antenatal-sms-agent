@@ -62,9 +62,9 @@ CONVULSION = _any([r"\bconvuls\w*\b", r"\bseizure\w*\b", r"\bfits\b", r"\b(?:had
 
 BREATHING = _any([r"\b(?:cant|cannot|no fit) breathe?\b", r"\b(?:cant|cannot) catch my breath\b",
                   r"\bbreath dey cut\b", r"\bbreathless\b", r"\bout of breath\b", r"\bshort of breath\b",
-                  r"\bgasping\b", r"\bstruggling to breathe?\b",
-                  r"\b(?:difficult\w*|hard|fast|problem\w*|trouble)\b(?:\s+\w+){0,3}?\s+breath\w*\b",
-                  r"\bbreath\w*\b(?:\s+\w+){0,3}?\s+(?:difficult\w*|hard|fast|problem\w*)\b"])
+                  r"\bgasping\b", r"\bstruggling to breathe?\b"])
+BREATHING_WINDOW = _any([r"\b(?:difficult\w*|hard|fast|problem\w*|trouble)\b(?:\s+\w+){0,3}?\s+breath\w*\b",
+                         r"\bbreath\w*\b(?:\s+\w+){0,3}?\s+(?:difficult\w*|hard|fast|problem\w*)\b"])
 
 BLEEDING = _any([r"\bblood(?!\s+(?:tonic|pressure|test|tablets?|level|group|count))\w*\b", r"\bbleed\w*\b",
                  r"\bbled\b", r"\bspotting\b"])
@@ -94,16 +94,43 @@ FEELS_ILL = _any([r"\bnot (?:feeling|feel) (?:well|fine|good|ok)\b", r"\bdont fe
                   r"\bdizz\w*\b", r"\bill\b"])
 
 
+# --- negation ---------------------------------------------------------------------------
+
+# A sign is not reported if one of these words comes shortly before it in the same clause
+# ("no bleeding", "i have not seen any blood"), or a hypothetical cue does ("what to do if
+# bleeding starts"): she is asking, not reporting.
+NEGATORS = {"no", "not", "dont", "never", "havent", "hasnt", "didnt", "isnt", "arent", "nope",
+            "without", "free", "nothing", "neither", "nor"}
+HYPOTHETICAL = {"if", "know", "whether"}
+LOOKBACK = 3  # words
+
+# Clauses are split before normalising, at punctuation and "but", so a negation never reaches
+# across them: "no, i am bleeding" must still escalate.
+CLAUSE = re.compile(r"[.,;:!?\n]+|\bbut\b", re.IGNORECASE)
+
+
+def _cancelled(text: str, start: int, end: int, check_inside: bool) -> bool:
+    before = text[:start].split()[-LOOKBACK:]
+    if any(w in NEGATORS or w in HYPOTHETICAL for w in before):
+        return True
+    # Windowed patterns ("belly ... pain") can have the negation between their two ends:
+    # "my belly is not paining me again".
+    return check_inside and any(w in NEGATORS for w in text[start:end].split()[1:-1])
+
+
+def _first(pattern, text, check_inside=False):
+    """The first match not cancelled by a negation or hypothetical."""
+    for m in pattern.finditer(text):
+        if not _cancelled(text, m.start(), m.end(), check_inside):
+            return m.group(0)
+    return None
+
+
 # --- detection --------------------------------------------------------------------------
 
-def _first(pattern, text):
-    m = pattern.search(text)
-    return m.group(0) if m else None
-
-
-def detect(text: str) -> list[Finding]:
-    """Every danger sign the message reports, with the phrase that triggered it."""
-    t = normalise(text)
+def _detect_clause(t: str, whole: str) -> list[Finding]:
+    """Signs reported in clause t. Words that qualify a sign (how severe, how weak) are looked
+    for in the whole message: "fever, i cant leave my bed" is one report across two clauses."""
     found = []
 
     def add(sign, level, phrase):
@@ -112,24 +139,24 @@ def detect(text: str) -> list[Finding]:
 
     add("bleeding", URGENT, _first(BLEEDING, t))
     add("convulsions", URGENT, _first(CONVULSION, t))
-    add("breathing", URGENT, _first(BREATHING, t))
+    add("breathing", URGENT, _first(BREATHING, t) or _first(BREATHING_WINDOW, t, check_inside=True))
 
     vision = _first(VISION, t)
     headache = _first(HEADACHE, t)
     if vision:
         add("headache_vision", URGENT, vision)
     elif headache:
-        add("headache_vision" if HEADACHE_SEVERE.search(t) else "feels_ill",
-            URGENT if HEADACHE_SEVERE.search(t) else SOON, headache)
+        severe = HEADACHE_SEVERE.search(whole)
+        add("headache_vision" if severe else "feels_ill", URGENT if severe else SOON, headache)
 
     fever = _first(FEVER, t)
     if fever:
-        weak = TOO_WEAK.search(t)
+        weak = TOO_WEAK.search(whole)
         add("fever_weak" if weak else "fever", URGENT if weak else SOON, fever)
 
-    pain = _first(BELLY_PAIN, t)
+    pain = _first(BELLY_PAIN, t, check_inside=True)
     if pain:
-        severe = SEVERE.search(t)
+        severe = SEVERE.search(whole)
         add("severe_pain" if severe else "abdominal_pain", URGENT if severe else SOON, pain)
 
     if MOVE_NOUN.search(t) and not MOVE_STILL_FINE.search(t):
@@ -138,10 +165,21 @@ def detect(text: str) -> list[Finding]:
     if not re.search(r"\bvein", t) and BODY_PART.search(t):
         add("swelling", SOON, _first(SWELLING, t))
 
-    add("waters", SOON, _first(WATERS, t))
+    add("waters", SOON, _first(WATERS, t, check_inside=True))
 
     if not fever and not headache:
         add("feels_ill", SOON, _first(FEELS_ILL, t))
+    return found
+
+
+def detect(text: str) -> list[Finding]:
+    """Every danger sign the message reports, with the phrase that triggered it."""
+    found = []
+    whole = normalise(text)
+    for clause in CLAUSE.split(text):
+        t = normalise(clause)
+        if t:
+            found.extend(_detect_clause(t, whole))
     return found
 
 

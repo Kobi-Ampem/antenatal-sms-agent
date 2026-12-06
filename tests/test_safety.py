@@ -38,3 +38,24 @@ def test_no_sign(text):
 def test_most_urgent_sign_wins():
     assert triage("my feet are swollen and i am bleeding") == ("urgent", "bleeding")
     assert {f.sign for f in detect("my feet are swollen and i am bleeding")} == {"swelling", "bleeding"}
+
+
+@pytest.mark.parametrize("text", [
+    "no bleeding", "i have not seen any blood", "i don't have fever", "no difficulty breathing",
+    "my belly is not paining me again", "there's no water leaking", "not feeling sick, just asking",
+    "i never bled, is that normal?", "what to do if bleeding starts", "how will i know labour has started",
+])
+def test_negated_or_hypothetical(text):
+    assert triage(text) == ("none", None)
+
+
+@pytest.mark.parametrize("text, level", [
+    ("no, i am bleeding", "urgent"),            # a negation in another clause does not cancel
+    ("no fever but i am bleeding", "urgent"),
+    ("i'm not feeling well", "soon"),          # the negation is part of the sign
+    ("baby no dey move", "urgent"),
+    ("i can't breathe", "urgent"),
+    ("fever, i can't leave my bed", "urgent"),  # the qualifier sits in the next clause
+])
+def test_negation_never_hides_a_real_report(text, level):
+    assert triage(text)[0] == level

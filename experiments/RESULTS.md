@@ -48,3 +48,22 @@ have headache", "i'm not dizzy", "what to do if bleeding starts". Negation is th
 rules. The test set was committed before any rule, so it cannot have been edited to fit them, but
 the rules may still reflect the developer's memory of its phrasings. The Gemini-generated
 paraphrase set (once the API key is available) is the more independent check.
+
+## 2026-11-24: negation and hypotheticals, on the development set
+
+- **Change.** A sign is cancelled when a negation word ("no", "not", "never", "dont", ...) or a
+  hypothetical cue ("if", "know", "whether") comes within 3 words before it in the same clause;
+  windowed patterns ("belly ... pain") also check between their ends. Clauses are split at
+  punctuation and "but" before normalising, so "no, i am bleeding" still escalates.
+
+| measure | rules without negation | with negation, clause-only qualifiers | final: qualifiers from the whole message |
+|---|---|---|---|
+| danger recall | 100.0% | 100.0% | **100.0%** |
+| urgent recall | 98.5% | 97.0% | **98.5%** |
+| urgent flagged only as soon | 1 | 2 | 1 |
+| false alarms | 10 (10.0%) | 0 | **0** |
+
+**Regression found and fixed in the same change.** Splitting into clauses separated "fever"
+from "i can't leave my bed" in d039 "fever, i can't leave my bed", so it dropped from urgent to
+soon. Words that qualify a sign (weakness, severity) are now looked for across the whole message;
+only negation stays inside the clause. Remaining under-triage: d046 "strong pain for my belle".
