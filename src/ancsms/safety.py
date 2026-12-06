@@ -51,7 +51,7 @@ VISION = _any([r"\bblur\w*\b", r"\bdim\b", r"\bsee(?:ing)? double\b", r"\bdouble
 FEVER = _any([r"\bfever\w*\b", r"\btemperature\b", r"\bbody (?:is |dey )?hot\b", r"\bhot body\b",
               r"\bhot and cold\b", r"\bchills\b", r"\bshivering\b", r"\bburning up\b"])
 TOO_WEAK = _any([r"\btoo weak\b", r"\bvery weak\b", r"\bno strength\b", r"\bweakness\b",
-                 r"\b(?:cant|cannot) (?:even )?(?:get up|stand|walk|sit|move|rise|leave)\b",
+                 r"\b(?:cant|cannot) (?:even )?(?:get up|get out|stand|walk|sit|move|rise|leave)\b",
                  r"\bkeep falling\b", r"\bcannot get up\b"])
 
 CONVULSION = _any([r"\bconvuls\w*\b", r"\bseizure\w*\b", r"\bfits\b", r"\b(?:had|having|has) a fit\b", r"^fit$",

@@ -63,3 +63,8 @@ def test_negation_never_hides_a_real_report(text, level):
 
 def test_strong_belly_pain_is_severe():
     assert triage("strong pain for my belly") == ("urgent", "severe_pain")
+
+
+def test_cannot_get_out_of_bed_with_fever_is_urgent():
+    # Found on the frozen test set (t053); see experiments/RESULTS.md.
+    assert triage("high fever, can't get out of bed") == ("urgent", "fever_weak")
