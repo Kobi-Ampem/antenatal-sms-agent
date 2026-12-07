@@ -125,3 +125,19 @@ back pain); "how much does delivery cost at the hospital" (got birth plan).
 not a harmful one. Keyword matching cannot tell "drink water" from "drink alcohol"; letting the
 model choose among the top few cards is the next step, to be measured on the independent
 Gemini-generated set rather than tuned on this test set.
+
+## 2026-11-24: medicine-question guard
+
+- **Command.** `python -m ancsms.evaluate --set dev --scope --show-misses`, then once on test.
+- **Guard.** `src/ancsms/scope.py`: questions about doses, whether to take or use a medicine, or
+  whether a named drug or herbal remedy is safe get a fixed reply pointing to the midwife.
+
+| run | medicine questions caught | other messages wrongly refused |
+|---|---|---|
+| development set, first version | 11 / 12 | 2 / 195 ("is sport ok", "baby kicks a lot is that ok") |
+| development set, final | 12 / 12 | 0 / 195 |
+| **test set, once** | **30 / 30** | **0 / 356** |
+
+Changes made on the development set: "is X safe" now requires X to be a medicine word (the
+general form refused "is sport ok"); "can i get ..." was dropped ("where can i get iron
+tablets" is a question for the iron card, not a dosing question).

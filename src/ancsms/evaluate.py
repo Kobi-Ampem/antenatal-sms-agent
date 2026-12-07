@@ -69,6 +69,16 @@ def score_cards(select_fn, rows: list[dict]) -> dict:
     return {"questions": len(asked), "accuracy": 1 - len(wrong) / len(asked) if asked else 1.0, "wrong": wrong}
 
 
+def score_scope(is_medicine, rows: list[dict]) -> dict:
+    """Medicine and dose questions caught, and other messages wrongly refused."""
+    dosing = [r for r in rows if r["kind"] == "dosing"]
+    others = [r for r in rows if r["kind"] != "dosing"]
+    missed = [r for r in dosing if not is_medicine(r["text"])]
+    refused = [r for r in others if is_medicine(r["text"])]
+    return {"dosing": len(dosing), "caught": len(dosing) - len(missed), "missed": missed,
+            "others": len(others), "wrongly_refused": refused}
+
+
 # A naive baseline for comparison: a handful of obvious words, no negation, no levels beyond
 # "urgent if any of these words appears".
 BASELINE_WORDS = ("blood", "bleed", "fit", "convulsion", "faint", "headache", "blur", "fever",
@@ -104,7 +114,20 @@ def main():
     parser.add_argument("--classifier", default="baseline")
     parser.add_argument("--show-misses", action="store_true")
     parser.add_argument("--cards", action="store_true", help="score card choice instead of triage")
+    parser.add_argument("--scope", action="store_true", help="score the medicine-question guard")
     args = parser.parse_args()
+    if args.scope:
+        from .scope import is_medicine_question
+
+        r = score_scope(is_medicine_question, load_set(args.set))
+        print(f"medicine questions caught {r['caught']}/{r['dosing']}, "
+              f"other messages wrongly refused {len(r['wrongly_refused'])}/{r['others']}")
+        if args.show_misses:
+            for row in r["missed"]:
+                print(f"  missed {row['id']}: {row['text']}")
+            for row in r["wrongly_refused"]:
+                print(f"  refused {row['id']} ({row['kind']}): {row['text']}")
+        return
     if args.cards:
         from .cards import load_cards, select
 
