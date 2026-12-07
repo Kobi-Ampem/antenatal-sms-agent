@@ -44,3 +44,50 @@ class FakeModel:
         if self.scripted:
             return self.scripted.pop(0)
         return cards[0].text
+
+
+class GeminiModel:
+    """Gemini through the generateContent REST endpoint.
+
+    The key comes from GEMINI_API_KEY and is sent in a header, never in the URL, so it does not
+    end up in logs. The default model is one Google lists on its free tier (checked 24 Nov 2026);
+    override it with GEMINI_MODEL. Only synthetic test messages are ever sent: the free tier's
+    data terms allow Google to use what it receives.
+    """
+
+    URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    DEFAULT_MODEL = "gemini-3.1-flash-lite"
+
+    def __init__(self, api_key: str | None = None, model: str | None = None, client=None, timeout: float = 15.0):
+        import os
+
+        import httpx
+
+        self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
+        self.name = model or os.environ.get("GEMINI_MODEL", self.DEFAULT_MODEL)
+        self.client = client or httpx.Client(timeout=timeout)
+
+    def reply(self, question: str, cards: list[Card]) -> str:
+        if not self.api_key:
+            raise ModelError("GEMINI_API_KEY is not set")
+        body = {
+            "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt(question, cards)}]}],
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1024},
+        }
+        try:
+            response = self.client.post(self.URL.format(model=self.name), json=body,
+                                        headers={"x-goog-api-key": self.api_key})
+        except Exception as e:  # network errors of any kind
+            raise ModelError(f"request failed: {type(e).__name__}") from e
+        if response.status_code != 200:
+            raise ModelError(f"HTTP {response.status_code}")
+        try:
+            parts = response.json()["candidates"][0]["content"]["parts"]
+        except (KeyError, IndexError, ValueError) as e:
+            raise ModelError("unexpected response shape") from e
+        # Thinking models may return thought parts first; only the answer parts are the reply.
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        if not text.strip():
+            raise ModelError("empty reply")
+        return text.strip()
