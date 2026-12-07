@@ -31,3 +31,16 @@ def test_misses_under_triage_and_false_alarms_are_counted():
 
 def test_baseline_has_no_negation():
     assert baseline("no bleeding")[0] == "urgent"  # the weakness the real rules must fix
+
+
+def test_card_choice_scoring():
+    from types import SimpleNamespace
+
+    from ancsms.evaluate import score_cards
+
+    rows = [{"id": "q1", "text": "a", "topic": "nausea"}, {"id": "q2", "text": "b", "topic": "unknown"},
+            {"id": "q3", "text": "c", "topic": None}]
+    picks = {"a": SimpleNamespace(id="nausea"), "b": SimpleNamespace(id="heartburn")}
+    result = score_cards(lambda t: picks.get(t), rows)
+    assert result["questions"] == 2 and result["accuracy"] == 0.5
+    assert [r["id"] for r, _ in result["wrong"]] == ["q2"]
