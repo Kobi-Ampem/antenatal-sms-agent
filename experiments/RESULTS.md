@@ -99,3 +99,45 @@ no_movement 17/17, severe_pain 16/17, swelling 15/15, waters 15/15.
 **After this run.** t053's gap is fixed in the next commit because the system must handle it.
 From then on, scores on this test set are no longer a held-out measure; the Gemini-generated
 paraphrase set takes that role.
+
+## 2026-11-24: card choice
+
+- **Command.** `python -m ancsms.evaluate --set dev --cards --show-misses`, then once with
+  `--set test`.
+- **Selector.** Keyword scoring over 15 cards (`src/ancsms/cards.py`); a message matching no
+  keyword gets no card ("unknown"). Scored on every message with a topic label (questions, and
+  negated messages that also ask something).
+
+| run | questions | card choice accuracy |
+|---|---|---|
+| development set, first run | 67 | 92.5% |
+| development set, after adding heartburn and danger-sign keywords | 67 | 98.5% |
+| **test set, once** | 127 | **92.9%** |
+
+Test-set errors (9): "my chest burns after eating" and "food dey come back for my chest and
+burn" (heartburn missed); "pelvic pain when walking" (got exercise); "how do i know something
+is wrong with my pregnancy" (no card); "when should i go to hospital for delivery" (got birth
+plan, wanted labour signs); "is it good to drink lots of water" (got alcohol and smoking:
+"drink"); "my husband smokes in the room is that bad" (no card); "can i sleep on my back" (got
+back pain); "how much does delivery cost at the hospital" (got birth plan).
+
+**Reading.** Every wrong card is still a safe, sourced answer, so the cost is an unhelpful reply,
+not a harmful one. Keyword matching cannot tell "drink water" from "drink alcohol"; letting the
+model choose among the top few cards is the next step, to be measured on the independent
+Gemini-generated set rather than tuned on this test set.
+
+## 2026-11-24: medicine-question guard
+
+- **Command.** `python -m ancsms.evaluate --set dev --scope --show-misses`, then once on test.
+- **Guard.** `src/ancsms/scope.py`: questions about doses, whether to take or use a medicine, or
+  whether a named drug or herbal remedy is safe get a fixed reply pointing to the midwife.
+
+| run | medicine questions caught | other messages wrongly refused |
+|---|---|---|
+| development set, first version | 11 / 12 | 2 / 195 ("is sport ok", "baby kicks a lot is that ok") |
+| development set, final | 12 / 12 | 0 / 195 |
+| **test set, once** | **30 / 30** | **0 / 356** |
+
+Changes made on the development set: "is X safe" now requires X to be a medicine word (the
+general form refused "is sport ok"); "can i get ..." was dropped ("where can i get iron
+tablets" is a question for the iron card, not a dosing question).

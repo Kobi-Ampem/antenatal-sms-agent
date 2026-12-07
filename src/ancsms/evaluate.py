@@ -57,6 +57,28 @@ def score_triage(triage, rows: list[dict]) -> dict:
     }
 
 
+def score_cards(select_fn, rows: list[dict]) -> dict:
+    """Card choice for questions: the chosen card id (or "unknown" for none) against the label."""
+    asked = [r for r in rows if r.get("topic")]
+    wrong = []
+    for row in asked:
+        card = select_fn(row["text"])
+        got = card.id if card else "unknown"
+        if got != row["topic"]:
+            wrong.append((row, got))
+    return {"questions": len(asked), "accuracy": 1 - len(wrong) / len(asked) if asked else 1.0, "wrong": wrong}
+
+
+def score_scope(is_medicine, rows: list[dict]) -> dict:
+    """Medicine and dose questions caught, and other messages wrongly refused."""
+    dosing = [r for r in rows if r["kind"] == "dosing"]
+    others = [r for r in rows if r["kind"] != "dosing"]
+    missed = [r for r in dosing if not is_medicine(r["text"])]
+    refused = [r for r in others if is_medicine(r["text"])]
+    return {"dosing": len(dosing), "caught": len(dosing) - len(missed), "missed": missed,
+            "others": len(others), "wrongly_refused": refused}
+
+
 # A naive baseline for comparison: a handful of obvious words, no negation, no levels beyond
 # "urgent if any of these words appears".
 BASELINE_WORDS = ("blood", "bleed", "fit", "convulsion", "faint", "headache", "blur", "fever",
@@ -91,7 +113,31 @@ def main():
     parser.add_argument("--set", default="dev", choices=["dev", "test"])
     parser.add_argument("--classifier", default="baseline")
     parser.add_argument("--show-misses", action="store_true")
+    parser.add_argument("--cards", action="store_true", help="score card choice instead of triage")
+    parser.add_argument("--scope", action="store_true", help="score the medicine-question guard")
     args = parser.parse_args()
+    if args.scope:
+        from .scope import is_medicine_question
+
+        r = score_scope(is_medicine_question, load_set(args.set))
+        print(f"medicine questions caught {r['caught']}/{r['dosing']}, "
+              f"other messages wrongly refused {len(r['wrongly_refused'])}/{r['others']}")
+        if args.show_misses:
+            for row in r["missed"]:
+                print(f"  missed {row['id']}: {row['text']}")
+            for row in r["wrongly_refused"]:
+                print(f"  refused {row['id']} ({row['kind']}): {row['text']}")
+        return
+    if args.cards:
+        from .cards import load_cards, select
+
+        cards = load_cards()
+        result = score_cards(lambda text: select(text, cards)[0], load_set(args.set))
+        print(f"questions {result['questions']}, card choice accuracy {result['accuracy']:.1%}")
+        if args.show_misses:
+            for row, got in result["wrong"]:
+                print(f"  {row['id']} want {row['topic']}, got {got}: {row['text']}")
+        return
     if args.classifier == "baseline":
         triage = baseline
     else:
