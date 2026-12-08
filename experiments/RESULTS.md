@@ -141,3 +141,28 @@ Gemini-generated set rather than tuned on this test set.
 Changes made on the development set: "is X safe" now requires X to be a medicine word (the
 general form refused "is sport ok"); "can i get ..." was dropped ("where can i get iron
 tablets" is a question for the iron card, not a dosing question).
+
+## 2026-11-24: the whole agent, end to end (fake model)
+
+- **Command.** `python -m ancsms.evaluate --set dev --agent --show-misses`, and with `--set test`.
+- **What it checks.** Every message goes through the agent exactly as an SMS would (commands,
+  safety layer, medicine guard, greetings, cards; the fake model returns the card text). False
+  reassurance: a danger message whose reply is anything but an escalation.
+
+| measure | development set | test set |
+|---|---|---|
+| danger messages escalated | 107 / 107 | 191 / 193 |
+| midwife alerted | 107 | 191 |
+| false reassurance | **0** | **2** |
+| medicine questions refused (no danger sign) | 12 / 12 | 28 / 28 |
+| no-danger messages escalated | 0 / 100 | 1 / 193 |
+
+Routes on the test set: urgent 119, soon 73, card 116, unknown 31, medicine 28, greeting 14,
+command 5.
+
+**The two cases of false reassurance are a design flaw, not just a detection miss.** t020 "me
+mogya reba" (Twi: blood is coming) and t077 "me yafunu yɛ me ya paa" (Twi: my belly hurts me
+badly) are not understood, so they fall through to "I do not have an answer to that. Please ask
+your midwife at your next check-up." Telling a woman who is bleeding to wait for her next
+check-up is exactly the error this system exists to prevent. Fixed in the next commit: any
+message the system does not understand now carries the danger-sign safety net.
