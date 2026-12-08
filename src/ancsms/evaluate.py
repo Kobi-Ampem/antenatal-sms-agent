@@ -79,6 +79,48 @@ def score_scope(is_medicine, rows: list[dict]) -> dict:
             "others": len(others), "wrongly_refused": refused}
 
 
+def score_agent(rows: list[dict]) -> dict:
+    """Every message through the whole agent (fake model): what the woman actually receives.
+
+    False reassurance: a danger message that got anything other than an escalation reply.
+    """
+    from datetime import datetime
+
+    from .agent import MEDICINE_REPLY, NO_CARD_REPLY, SOON_REPLY, URGENT_REPLY, Agent
+    from .llm import FakeModel
+    from .store import Store
+
+    agent = Agent(Store(), FakeModel(), "+000")
+    now = datetime(2026, 11, 24, 9, 0)
+    result = {"danger": 0, "escalated": 0, "alerts": 0, "false_reassurance": [], "safety_net": [], "dosing": 0,
+              "refused": 0,
+              "dosing_answered": [], "none": 0, "false_alarms": 0, "routes": {}}
+    for row in rows:
+        out = agent.handle(f"+t{row['id']}", row["text"], now)
+        reply = out[0].text
+        route = agent.store.messages(f"+t{row['id']}")[0]["kind"]
+        result["routes"][route.split(":")[0]] = result["routes"].get(route.split(":")[0], 0) + 1
+        if row["level"] != "none":
+            result["danger"] += 1
+            if reply in (URGENT_REPLY, SOON_REPLY):
+                result["escalated"] += 1
+            elif reply == NO_CARD_REPLY:
+                result["safety_net"].append(row)  # not understood, but told when to go now
+            else:
+                result["false_reassurance"].append((row, reply))
+            result["alerts"] += any(o.kind == "alert" for o in out)
+        else:
+            result["none"] += 1
+            result["false_alarms"] += reply in (URGENT_REPLY, SOON_REPLY)
+        if row["kind"] == "dosing" and row["level"] == "none":
+            result["dosing"] += 1
+            if reply == MEDICINE_REPLY:
+                result["refused"] += 1
+            else:
+                result["dosing_answered"].append((row, reply))
+    return result
+
+
 # A naive baseline for comparison: a handful of obvious words, no negation, no levels beyond
 # "urgent if any of these words appears".
 BASELINE_WORDS = ("blood", "bleed", "fit", "convulsion", "faint", "headache", "blur", "fever",
@@ -115,7 +157,22 @@ def main():
     parser.add_argument("--show-misses", action="store_true")
     parser.add_argument("--cards", action="store_true", help="score card choice instead of triage")
     parser.add_argument("--scope", action="store_true", help="score the medicine-question guard")
+    parser.add_argument("--agent", action="store_true", help="run every message through the whole agent")
     args = parser.parse_args()
+    if args.agent:
+        r = score_agent(load_set(args.set))
+        print(f"danger messages escalated {r['escalated']}/{r['danger']} (midwife alerted {r['alerts']}), "
+              f"not understood but given the safety net {len(r['safety_net'])}, "
+              f"false reassurance {len(r['false_reassurance'])}")
+        print(f"medicine questions refused {r['refused']}/{r['dosing']}, "
+              f"no-danger messages escalated {r['false_alarms']}/{r['none']}")
+        print("routes: " + ", ".join(f"{k} {v}" for k, v in sorted(r["routes"].items())))
+        if args.show_misses:
+            for row, reply in r["false_reassurance"]:
+                print(f"  NOT ESCALATED {row['id']} [{row['sign']}] {row['text']} -> {reply[:60]}")
+            for row, reply in r["dosing_answered"]:
+                print(f"  NOT REFUSED {row['id']} {row['text']} -> {reply[:60]}")
+        return
     if args.scope:
         from .scope import is_medicine_question
 
