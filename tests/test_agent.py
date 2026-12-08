@@ -21,7 +21,7 @@ def test_urgent_sign_escalates_without_asking_the_model():
     out = a.handle(WOMAN, "I am bleeding since morning", NOW)
     assert [(o.to, o.kind) for o in out] == [(WOMAN, "reply"), (MIDWIFE, "alert")]
     assert out[0].text == URGENT_REPLY
-    assert out[1].text.startswith("URGENT: +233200000001 reports bleeding")
+    assert out[1].text.startswith("URGENT: +233200000001 reports vaginal bleeding")
     assert model.calls == []
     assert a.store.alerts()[0]["level"] == "urgent"
 
@@ -90,3 +90,10 @@ def test_everything_is_logged():
     a.handle(WOMAN, "I am bleeding", NOW)
     log = [(m["direction"], m["kind"]) for m in a.store.messages()]
     assert log == [("in", "urgent"), ("out", "reply"), ("out", "alert")]
+
+
+def test_every_sign_has_a_plain_name():
+    from ancsms.agent import SIGN_NAMES
+    from tests.test_eval_sets import SIGNS
+
+    assert set(SIGN_NAMES) == SIGNS["urgent"] | SIGNS["soon"]

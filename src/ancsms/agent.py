@@ -36,6 +36,14 @@ HELP_REPLY = ("Hello. Send me a question about your pregnancy, or DUE and your d
 STOP_REPLY = "You will not get more reminders. Send DUE and your due date to start again."
 BAD_COMMAND_REPLY = "Please send DUE and your due date, for example DUE 2027-03-15, or JOIN and your weeks, for example JOIN 20."
 
+# How each sign reads in the midwife's alert.
+SIGN_NAMES = {
+    "bleeding": "vaginal bleeding", "convulsions": "fits or fainting", "headache_vision": "severe headache or blurred vision",
+    "fever_weak": "fever and too weak to get up", "severe_pain": "severe belly pain", "breathing": "difficult breathing",
+    "no_movement": "baby not moving", "fever": "fever", "abdominal_pain": "belly pain", "feels_ill": "feeling ill",
+    "swelling": "swelling", "waters": "waters or labour signs",
+}
+
 GREETING = re.compile(r"^(?:hi|hello|hey|good (?:morning|afternoon|evening|day)|akwaaba|thanks?|thank you|"
                       r"ok|okay|yes|no|bye|god bless\w*|how are you|who are you|who is this)\b")
 
@@ -76,7 +84,7 @@ class Agent:
         findings = detect(text)
         if findings:
             level = max((f.level for f in findings), key=RANK.get)
-            signs = ", ".join(sorted({f.sign for f in findings}))
+            signs = ", ".join(SIGN_NAMES[sign] for sign in sorted({f.sign for f in findings}))
             self.store.alert(phone, level, signs, text, now)
             alert = to_gsm7(f"{level.upper()}: {phone} reports {signs}. Her message: \"{text[:200]}\". Please call her.")
             reply = URGENT_REPLY if level == URGENT else SOON_REPLY
