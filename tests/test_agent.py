@@ -62,7 +62,8 @@ def test_model_errors_fall_back_to_the_card():
 
 
 def test_unknown_question_and_greeting():
-    assert agent().handle(WOMAN, "can i dye my hair", NOW)[0].text == NO_CARD_REPLY
+    reply = agent().handle(WOMAN, "can i dye my hair", NOW)[0].text
+    assert reply == NO_CARD_REPLY and "go to the health centre NOW" in reply
     assert agent().handle(WOMAN, "good morning", NOW)[0].text == HELP_REPLY
 
 

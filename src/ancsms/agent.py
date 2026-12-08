@@ -29,7 +29,10 @@ SOON_REPLY = ("Please go to the health centre as soon as possible to be checked.
               "Your midwife has been told.")
 MEDICINE_REPLY = ("I cannot advise on medicines or doses. Please ask your midwife or the health centre. "
                   "Do not take medicine unless the clinic gives it.")
-NO_CARD_REPLY = "I do not have an answer to that. Please ask your midwife at your next check-up."
+# Not understanding a message must never sound like "wait": it may be a danger sign in words or
+# a language the rules do not know (see docs/LOG.md).
+NO_CARD_REPLY = ("Sorry, I did not understand. If you have bleeding, fits, a bad headache, bad belly pain "
+                 "or the baby is not moving, go to the health centre NOW. Otherwise ask your midwife.")
 HELP_REPLY = ("Hello. Send me a question about your pregnancy, or DUE and your due date (for example "
               "DUE 2027-03-15) for check-up reminders. For bleeding, fits or if the baby stops moving, "
               "go to the health centre at once.")
