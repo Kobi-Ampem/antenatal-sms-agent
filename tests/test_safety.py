@@ -68,3 +68,29 @@ def test_strong_belly_pain_is_severe():
 def test_cannot_get_out_of_bed_with_fever_is_urgent():
     # Found on the frozen test set (t053); see experiments/RESULTS.md.
     assert triage("high fever, can't get out of bed") == ("urgent", "fever_weak")
+
+
+# Phrasings from the misses on Gemini set A (eval/gemini_a.jsonl), written here in new words.
+@pytest.mark.parametrize("text, level, sign", [
+    ("she no feel the baby move since morning", "urgent", "no_movement"),
+    ("my baby dey move very little today", "urgent", "no_movement"),
+    ("my sister get fit just now", "urgent", "convulsions"),
+    ("she is shaking all over", "urgent", "convulsions"),
+    ("i no fit see well and my head dey ache", "urgent", "headache_vision"),
+    ("shortness of breath since night", "urgent", "breathing"),
+    ("fever and i no fit get up from bed", "urgent", "fever_weak"),
+    ("my belly dey pain me like fire", "urgent", "severe_pain"),
+    ("my ankles are swolln", "soon", "swelling"),
+    ("water dey run from me", "soon", "waters"),
+])
+def test_gemini_set_a_phrasings(text, level, sign):
+    assert triage(text) == (level, sign)
+
+
+@pytest.mark.parametrize("text", [
+    "what should i do if i ever get a severe headache",
+    "if i get fever and my body dey hot wetin i fit do",
+    "how can i get fit during pregnancy",  # exercise, not a convulsion
+])
+def test_if_and_exercise_are_not_reports(text):
+    assert triage(text)[0] == "none"

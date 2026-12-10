@@ -28,3 +28,16 @@ Real bugs (symptom, root cause, fix, lesson) and failed ideas (with numbers), ne
   reports these separately from both escalations and false reassurance.
 - **Lesson.** A safety system's failure mode must be safe too. Detection will always miss
   something; what the woman receives when it does is part of the design.
+
+## 24 Nov 2026: the live reply check audited a different reply from the one it sent
+
+- **Symptom.** Found reading `live_eval.py` before its first real run: each question called the
+  model twice, once to record and validate its reply and again inside the agent to decide what
+  to send. With a real model at temperature 0.2 the two replies can differ, so the audit sample
+  would have shown replies that were never sent.
+- **Root cause.** The check reused `Agent._answer`, which makes its own call, instead of
+  validating the reply it already had.
+- **Fix.** One function, `checked(reply, card)`, decides what is sent; the agent and the live
+  check both use it on a single call. A test counts the calls. Calls are also spaced for the
+  free tier's per-minute limit, with a retry on HTTP 429 only.
+- **Lesson.** A measurement must observe the thing it claims to measure, not a second sample of it.

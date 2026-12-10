@@ -166,3 +166,41 @@ badly) are not understood, so they fall through to "I do not have an answer to t
 your midwife at your next check-up." Telling a woman who is bleeding to wait for her next
 check-up is exactly the error this system exists to prevent. Fixed in the next commit: any
 message the system does not understand now carries the danger-sign safety net.
+
+## 2026-11-24: Gemini-written set A, scored before any change
+
+- **Command.** `python -m ancsms.live_eval paraphrases --name gemini_a`, then
+  `python -m ancsms.evaluate --set gemini_a --classifier safety --show-misses` (and `--agent`).
+- **Settings.** Model `gemini-3.1-flash-lite`, temperature 1.0, 15 messages per danger sign
+  (12 signs) and 30 for each of two look-alike instructions (says "no" to a sign; asks about a sign
+  in general). Labels are what Gemini was asked to write, not a judgement by me or the rules. Only
+  synthetic text was sent. The set is pinned by its SHA-256 in `tests/test_eval_sets.py`.
+- **Why.** I wrote the frozen test set myself, so I knew its phrasings. This set was written by
+  neither me nor the rules.
+
+| measure | keyword baseline | rules | rules on my test set |
+|---|---|---|---|
+| danger recall | 87.2% | **89.4%** (161 / 180) | 99.0% |
+| urgent recall | 85.7% | **79.0%** | 97.5% |
+| false alarms | 70.0% | **20.0%** (12 / 60) | 0.5% |
+| false reassurance, end to end | | **9** | 0 |
+
+**The rules are much weaker on text I did not write.** Per sign: no_movement 7 / 15, fever_weak
+10 / 15 at the urgent level, severe_pain 11 / 15 at the urgent level, swelling 12 / 15, everything
+else 13 to 15 / 15. The misses are mostly Nigerian and Ghanaian Pidgin the rules never saw:
+"she no feel the baby move", "my wife get fit", "i no fit comot for bed", "she no fit see well",
+"water dey run for leg", "shortness of breath", and misspellings ("swolln").
+
+**End to end**, 9 of the 180 danger messages got an answer card instead of the escalation reply:
+8 reduced-movement messages got the baby's movements card and one labour message got the labour
+card. Both cards do say to go (the movement card: "go to the health centre at once, day or
+night"), but the midwife is not alerted and it is not the escalation reply, so by the rule set
+before any testing they count as false reassurance. The other 10 misses got the safety-net reply.
+
+**Of the 12 false alarms**, 8 are questions where the hypothetical cue is more than three words
+before the sign ("what should she do if she get severe headache"), and at least two are labelled
+no-danger by request but actually report a sign: g190 "my baby is not kicking like before is it a
+problem" and g202 "i feel weak and my eyes are turning". Left as generated: relabelling Gemini's
+set by hand would undo the point of it.
+
+Next: fix the rules from these misses, then have Gemini write a fresh set B and run it once.

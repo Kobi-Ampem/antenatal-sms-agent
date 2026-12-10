@@ -19,6 +19,7 @@ WORD_MAP = {
     # Pidgin and Ghanaian English
     "commot": "come out", "comot": "come out", "waka": "walk", "pikin": "baby",
     # spelling variants
+    "swolln": "swollen", "swolen": "swollen", "swolled": "swollen",
     "oedema": "edema", "labor": "labour", "foetal": "fetal",
 }
 

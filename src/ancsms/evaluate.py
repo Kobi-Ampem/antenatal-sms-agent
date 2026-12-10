@@ -152,7 +152,7 @@ def report(result: dict, show_misses: bool) -> str:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--set", default="dev", choices=["dev", "test"])
+    parser.add_argument("--set", default="dev", choices=["dev", "test", "gemini_a", "gemini_b"])
     parser.add_argument("--classifier", default="baseline")
     parser.add_argument("--show-misses", action="store_true")
     parser.add_argument("--cards", action="store_true", help="score card choice instead of triage")
