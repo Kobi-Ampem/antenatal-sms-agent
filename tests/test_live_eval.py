@@ -1,0 +1,35 @@
+from ancsms.live_eval import SIGN_DESCRIPTIONS, generate_paraphrases, live_replies, parse_lines
+from ancsms.llm import FakeModel
+
+
+def test_parse_lines_strips_numbering_and_junk():
+    text = '1. I am bleeding\n2) "baby no dey move"\n- my feet swell\n\nok\n' + "x" * 400
+    # Lines under 3 characters ("ok") and over 300 are dropped as junk.
+    assert parse_lines(text, 10) == ["I am bleeding", "baby no dey move", "my feet swell"]
+
+
+def test_generate_paraphrases_labels_by_request():
+    prompts = []
+
+    def writer(prompt):
+        prompts.append(prompt)
+        return "message one\nmessage two\nmessage three"
+
+    rows = generate_paraphrases(writer, per_sign=2)
+    assert len(prompts) == len(SIGN_DESCRIPTIONS) + 2
+    danger = [r for r in rows if r["kind"] == "danger"]
+    assert len(danger) == 2 * len(SIGN_DESCRIPTIONS)
+    assert {r["sign"] for r in danger} == set(SIGN_DESCRIPTIONS)
+    assert all(r["level"] == SIGN_DESCRIPTIONS[r["sign"]][0] for r in danger)
+    assert [r["id"] for r in rows][:2] == ["g001", "g002"]
+
+
+def test_live_replies_counts_fallbacks():
+    good = FakeModel()                                  # echoes the card: passes, but equals the card
+    result = live_replies(good, sample=5)
+    assert result["questions"] > 50 and result["model_errors"] == 0
+    assert sum(r["audit"] for r in result["rows"]) == 5
+    bad = FakeModel(scripted=["Take 2 tablets."] * 500)
+    result = live_replies(bad, sample=0)
+    assert result["card_sent_instead"] == result["questions"]
+    assert all(r["problems"] for r in result["rows"])
