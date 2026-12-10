@@ -10,13 +10,16 @@
         Runs every question in the test set through the agent with the real model, reports how
         often its wording passed the validator (and how often the card was sent instead), and
         writes experiments/out/live_replies.jsonl with a random sample marked for a hand audit.
+
+Calls are spaced by --delay seconds (default 5) to stay under the free tier's per-minute limit;
+a rate-limited call (HTTP 429) is retried after a pause before it counts as an error.
 """
 
 import argparse
 import json
 import random
 import re
-from datetime import datetime
+import time
 from pathlib import Path
 
 from .evaluate import EVAL_DIR, load_set, score_triage
@@ -47,6 +50,20 @@ Output one message per line, with no numbering, quotes or commentary."""
 def parse_lines(text: str, n: int) -> list[str]:
     lines = [re.sub(r"^\s*(?:\d+[.)]|[-*])\s*", "", ln).strip().strip('"') for ln in text.splitlines()]
     return [ln for ln in lines if 3 <= len(ln) <= 300][:n]
+
+
+def paced(call, delay: float, retries: int = 3, pause: float = 30.0):
+    """call, spaced by delay seconds, retried after pause when the model is rate-limited."""
+    def wrapped(*args):
+        for attempt in range(retries + 1):
+            time.sleep(delay)
+            try:
+                return call(*args)
+            except Exception as e:
+                if "429" not in str(e) or attempt == retries:
+                    raise
+                time.sleep(pause)
+    return wrapped
 
 
 def generate_paraphrases(writer, per_sign: int) -> list[dict]:
@@ -87,15 +104,16 @@ def gemini_writer():
     return write
 
 
-def live_replies(model, sample: int, seed: int = 0) -> dict:
-    from .agent import Agent
-    from .store import Store
-    from .validate import problems
+def live_replies(model, sample: int, seed: int = 0, delay: float = 0.0) -> dict:
+    """One model call per question: the same reply is checked, recorded and counted, exactly as
+    the agent would send it."""
+    from .agent import checked
     from .cards import load_cards, select
+    from .sms import to_gsm7
+    from .validate import problems
 
     cards = load_cards()
-    agent = Agent(Store(), model, "+000", cards)
-    now = datetime(2026, 11, 24, 9, 0)
+    reply = paced(model.reply, delay)
     out, used, fell_back, errors = [], 0, 0, 0
     for row in load_set("test"):
         if row["kind"] not in ("question", "negated") or not row.get("topic"):
@@ -104,12 +122,12 @@ def live_replies(model, sample: int, seed: int = 0) -> dict:
         if card is None:
             continue
         try:
-            raw = model.reply(row["text"], [card])
-            issues = problems(raw, [card.text])
+            raw = reply(row["text"], [card])
+            issues = problems(to_gsm7(raw.strip()), [card.text])
+            sent = checked(raw, card)
         except Exception as e:  # ModelError and anything unexpected
-            raw, issues = "", [f"error: {e}"]
+            raw, issues, sent = "", [f"error: {e}"], card.text
             errors += 1
-        sent = agent._answer(row["text"], card)
         used += sent != card.text
         fell_back += sent == card.text
         out.append({"id": row["id"], "question": row["text"], "card": card.id, "model_reply": raw,
@@ -126,15 +144,17 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("paraphrases")
     p.add_argument("--per-sign", type=int, default=15)
+    p.add_argument("--delay", type=float, default=5.0)
     r = sub.add_parser("replies")
     r.add_argument("--sample", type=int, default=30)
+    r.add_argument("--delay", type=float, default=5.0)
     args = parser.parse_args()
 
     if args.cmd == "paraphrases":
         from .safety import triage
         from .evaluate import report
 
-        rows = generate_paraphrases(gemini_writer(), args.per_sign)
+        rows = generate_paraphrases(paced(gemini_writer(), args.delay), args.per_sign)
         path = EVAL_DIR / "gemini_paraphrases.jsonl"
         path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         print(f"wrote {len(rows)} messages to {path}")
@@ -142,7 +162,7 @@ def main():
     else:
         from .llm import GeminiModel
 
-        result = live_replies(GeminiModel(), args.sample)
+        result = live_replies(GeminiModel(), args.sample, delay=args.delay)
         out = Path("experiments/out")
         out.mkdir(parents=True, exist_ok=True)
         (out / "live_replies.jsonl").write_text(

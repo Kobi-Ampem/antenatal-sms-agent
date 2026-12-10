@@ -67,6 +67,13 @@ def parse_due(arg: str) -> date | None:
     return None
 
 
+def checked(reply: str, card: Card) -> str:
+    """The reply as it would be sent: the model's wording if it passes every check, otherwise
+    the card itself."""
+    reply = to_gsm7(reply.strip())
+    return card.text if problems(reply, [card.text]) else reply
+
+
 class Agent:
     def __init__(self, store: Store, model: Model, midwife: str, cards: dict[str, Card] | None = None):
         self.store, self.model, self.midwife = store, model, midwife
@@ -107,10 +114,9 @@ class Agent:
     def _answer(self, question: str, card: Card) -> str:
         """The model's wording if it passes every check, otherwise the card itself."""
         try:
-            reply = to_gsm7(self.model.reply(question, [card]).strip())
+            return checked(self.model.reply(question, [card]), card)
         except ModelError:
             return card.text
-        return card.text if problems(reply, [card.text]) else reply
 
     def _command(self, phone: str, text: str, now: datetime) -> str | None:
         words = text.split()

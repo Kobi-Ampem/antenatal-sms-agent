@@ -1,4 +1,4 @@
-from ancsms.live_eval import SIGN_DESCRIPTIONS, generate_paraphrases, live_replies, parse_lines
+from ancsms.live_eval import SIGN_DESCRIPTIONS, generate_paraphrases, live_replies, paced, parse_lines
 from ancsms.llm import FakeModel
 
 
@@ -33,3 +33,33 @@ def test_live_replies_counts_fallbacks():
     result = live_replies(bad, sample=0)
     assert result["card_sent_instead"] == result["questions"]
     assert all(r["problems"] for r in result["rows"])
+
+
+def test_live_replies_records_the_reply_it_checked():
+    # One call per question, so the audited reply is the one that was sent.
+    model = FakeModel(scripted=["Eat beans, eggs and green leaves every day."] * 500)
+    result = live_replies(model, sample=0)
+    assert len(model.calls) == result["questions"]
+    for r in result["rows"]:
+        assert (r["sent"] == r["model_reply"]) == (not r["problems"])
+
+
+def test_paced_retries_rate_limits_only():
+    calls = []
+
+    def flaky(x):
+        calls.append(x)
+        if len(calls) < 3:
+            raise RuntimeError("HTTP 429")
+        return x * 2
+
+    assert paced(flaky, 0, pause=0)(4) == 8 and len(calls) == 3
+
+    def broken(x):
+        raise RuntimeError("HTTP 500")
+
+    try:
+        paced(broken, 0, pause=0)(1)
+        raise AssertionError("HTTP 500 should not be retried")
+    except RuntimeError as e:
+        assert "500" in str(e)
