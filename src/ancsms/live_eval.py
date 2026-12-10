@@ -1,10 +1,10 @@
 """Evaluations that need the real model (GEMINI_API_KEY). Only synthetic text is ever sent.
 
-    python -m ancsms.live_eval paraphrases [--per-sign 15]
+    python -m ancsms.live_eval paraphrases --name gemini_a [--per-sign 15]
         Asks the model for new SMS messages reporting each danger sign, and for look-alike
         messages with no danger (negations, questions about signs). Labels come from what was
         asked for, so this set was written by neither the developer nor the rules. Saves
-        eval/gemini_paraphrases.jsonl, then scores the safety layer on it.
+        eval/<name>.jsonl (never overwriting one), then scores the safety layer on it.
 
     python -m ancsms.live_eval replies [--sample 30]
         Runs every question in the test set through the agent with the real model, reports how
@@ -143,6 +143,7 @@ def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("paraphrases")
+    p.add_argument("--name", required=True, help="set name, e.g. gemini_b")
     p.add_argument("--per-sign", type=int, default=15)
     p.add_argument("--delay", type=float, default=5.0)
     r = sub.add_parser("replies")
@@ -154,8 +155,10 @@ def main():
         from .safety import triage
         from .evaluate import report
 
+        path = EVAL_DIR / f"{args.name}.jsonl"
+        if path.exists():
+            raise SystemExit(f"{path} exists; a generated set is never overwritten")
         rows = generate_paraphrases(paced(gemini_writer(), args.delay), args.per_sign)
-        path = EVAL_DIR / "gemini_paraphrases.jsonl"
         path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         print(f"wrote {len(rows)} messages to {path}")
         print(report(score_triage(triage, rows), show_misses=True))

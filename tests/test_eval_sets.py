@@ -7,6 +7,10 @@ EVAL = Path(__file__).resolve().parents[1] / "eval"
 # The test set was committed before any detection rule existed and must never change: a
 # changed hash means someone edited it, which would make every later score meaningless.
 TEST_SET_SHA256 = "75f0ff3615d7ef21ab23025177ab4c75d5ac44541a60c0e9a65c97382a973e00"
+# Sets written by Gemini (live_eval paraphrases), pinned the same way as soon as they exist.
+GEMINI_SETS_SHA256 = {
+    "gemini_a.jsonl": "a15222a71fcdea27db0f3050f37dea5b41d2b6a52a62bffd2280a94b39ca1733",
+}
 
 LEVELS = {"urgent", "soon", "none"}
 SIGNS = {
@@ -26,6 +30,11 @@ def load(name):
 def test_test_set_is_frozen():
     digest = hashlib.sha256((EVAL / "test.jsonl").read_bytes()).hexdigest()
     assert digest == TEST_SET_SHA256
+
+
+def test_gemini_sets_are_frozen():
+    for name, expected in GEMINI_SETS_SHA256.items():
+        assert hashlib.sha256((EVAL / name).read_bytes()).hexdigest() == expected, name
 
 
 def test_labels_follow_the_guide():
