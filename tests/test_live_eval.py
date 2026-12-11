@@ -50,7 +50,7 @@ def test_paced_retries_rate_limits_only():
     def flaky(x):
         calls.append(x)
         if len(calls) < 3:
-            raise RuntimeError("HTTP 429")
+            raise RuntimeError("HTTP 429" if len(calls) == 1 else "HTTP 503")
         return x * 2
 
     assert paced(flaky, 0, pause=0)(4) == 8 and len(calls) == 3
