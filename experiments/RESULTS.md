@@ -253,3 +253,6 @@ that is not in its card; none left out the card's "go to the health centre" line
 has one. One useful surprise: t312 "is it good to drink lots of water" was given the alcohol card
 (a known card-choice error), and the model replied only "Please ask your midwife at your next
 check-up" instead of answering from the wrong card.
+
+After the fix (same recorded replies, checked offline): 101 / 101 answered replies pass; the
+card is sent only when the model fails to answer (14 / 115).

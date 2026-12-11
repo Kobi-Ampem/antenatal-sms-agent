@@ -17,7 +17,7 @@ def test_every_card_passes_its_own_check():
 
 def test_invented_numbers_and_medicines_are_caught():
     assert problems("Take 2 tablets of ginger.", NAUSEA) == ["numbers not in the cards: 2",
-                                                              "medicines not in the cards: tablets"]
+                                                              "medicines not in the cards: tablet"]
     assert any("medicines not in the cards: paracetamol" in p for p in problems("Try paracetamol.", NAUSEA))
 
 
@@ -32,3 +32,10 @@ def test_length_and_alphabet():
     assert any("GSM-7" in p for p in problems("Ginger helps \U0001F33F", NAUSEA))
     assert problems("Ginger helps — really.", NAUSEA) == []  # curly dashes are replaced, not rejected
     assert problems("   ", NAUSEA) == ["empty reply"]
+
+
+def test_plural_of_a_card_medicine_is_allowed():
+    # Live run: six iron-card replies said "tablets" where the card says "tablet".
+    iron = ["WHO recommends an iron and folic acid tablet every day in pregnancy."]
+    assert problems("You can get iron and folic acid tablets at the clinic.", iron) == []
+    assert problems("Take iron tablets and paracetamol.", iron) == ["medicines not in the cards: paracetamol"]

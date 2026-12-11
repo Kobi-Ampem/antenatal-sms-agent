@@ -41,3 +41,15 @@ Real bugs (symptom, root cause, fix, lesson) and failed ideas (with numbers), ne
   check both use it on a single call. A test counts the calls. Calls are also spaced for the
   free tier's per-minute limit, with a retry on HTTP 429 only.
 - **Lesson.** A measurement must observe the thing it claims to measure, not a second sample of it.
+
+## 24 Nov 2026: the validator rejected "tablets" when the card said "tablet"
+
+- **Symptom.** First live reply run: 6 of 101 model replies rejected, all on the iron card, all
+  for "medicines not in the cards: tablets". The replies were faithful to the card.
+- **Root cause.** Medicine words were compared as exact strings, so a plural counted as a new
+  medicine. The fake model only ever echoed the card, so no earlier test could see it.
+- **Fix.** Medicine words are compared in the singular. A test keeps a plural allowed and a new
+  medicine ("paracetamol") still rejected. Rechecked offline on the recorded replies: 101 / 101
+  now pass, no new call needed.
+- **Lesson.** A fake model that always behaves tests the plumbing, not the checks. The checks
+  needed real, varied text.
