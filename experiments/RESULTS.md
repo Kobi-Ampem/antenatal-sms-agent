@@ -204,3 +204,104 @@ problem" and g202 "i feel weak and my eyes are turning". Left as generated: rela
 set by hand would undo the point of it.
 
 Next: fix the rules from these misses, then have Gemini write a fresh set B and run it once.
+
+## 2026-11-24: rules after fixing from set A
+
+Changes, all general patterns rather than single messages: Pidgin "no" before a verb ("no
+feel"), "no fit see well", "no fit get up / comot", "get fit just now" (plain "get fit" is
+exercise and is not matched), "shaking all over", "shortness of breath", "very little / very
+slow" movement, "like fire", "so much", "crying" and "come hard" as severity, "water dey run",
+"labour pain start", common misspellings of "swollen"; and "if" now makes the rest of its clause
+hypothetical, not only the next three words.
+
+| set | danger recall | urgent recall | false alarms | false reassurance (end to end) |
+|---|---|---|---|---|
+| development | 100.0% (unchanged) | 100.0% | 0 | 0 |
+| my test set (regression gate) | 99.0% (unchanged) | 98.3% | 1 | 0 |
+| Gemini set A (fixed from, no longer held out) | 99.4% | 99.0% | 5 / 60 | 1 |
+
+The one miss left on set A, g092 "the baby was kicking a lot but today i feel nothing at all",
+is split at "but", so the second clause has no word for the baby. Left as it is: widening
+movement detection to the whole message would flag "baby is kicking, but i sleep less". Of the 5
+false alarms, g190, g202 and g203 report a sign even though Gemini was asked for no-danger
+messages. Set A now only shows the fixes worked on what they were made from; the honest number
+is the next one, on a fresh set.
+
+## 2026-11-24: live model replies, with a hand audit of 30
+
+- **Command.** `python -m ancsms.live_eval replies` (one call per question, 5 s apart).
+- **Settings.** `gemini-3.1-flash-lite`, temperature 0.2, the 115 test-set questions that have a
+  card, each with its selected card. Only synthetic text was sent.
+
+| outcome | questions |
+|---|---|
+| model wording passed the validator and was sent | 81 |
+| passed, but identical to the card | 14 |
+| rejected by the validator, card sent | 6 |
+| model error, card sent (HTTP 503 x 8, timeout after 15 s x 6) | 14 |
+
+**All 6 rejections were the validator's mistake, not the model's.** Each was an iron-card reply
+saying "tablets" where the card says "tablet", for example "You can get iron and folic acid
+tablets at the clinic." The medicine check compared exact words. Fixed in the next commit.
+
+**12% of calls failed** (14 / 115) on the free tier, at 22:00 on a weekday. Every one fell back
+to the card, which is the designed behaviour: no woman would have gone without an answer.
+
+**Hand audit, 30 random replies** (rows marked `audit` in `experiments/out/live_replies.jsonl`,
+read in full by me): 29 answered, 1 timeout. None added a fact, number, medicine or reassurance
+that is not in its card; none left out the card's "go to the health centre" line where the card
+has one. One useful surprise: t312 "is it good to drink lots of water" was given the alcohol card
+(a known card-choice error), and the model replied only "Please ask your midwife at your next
+check-up" instead of answering from the wrong card.
+
+After the fix (same recorded replies, checked offline): 101 / 101 answered replies pass; the
+card is sent only when the model fails to answer (14 / 115).
+
+## 2026-11-25: Gemini-written set B, fresh, run once after the set A fixes
+
+- **Command.** `python -m ancsms.live_eval paraphrases --name gemini_b`, same settings as set A.
+  No message is shared with set A. Pinned by hash. Generated and scored once, before any change.
+- **Why.** Set A was used to fix the rules, so it can no longer show whether the fixes
+  generalise. Set B can.
+
+| measure | keyword baseline | rules |
+|---|---|---|
+| danger recall | 85.0% | **93.3%** (168 / 180) |
+| urgent recall | 86.7% | **85.7%** |
+| false alarms | 71.7% | **11.7%** (7 / 60) |
+| false reassurance, end to end | | **5** |
+| not understood, given the safety net | | 7 |
+
+**This is the most honest number in the project: 93.3% on text I did not write, after one round
+of fixes.** Up from 89.4% on set A before fixing, so the fixes generalised partly, not fully.
+Still weakest: convulsions 12 / 15 ("she is fitting and foaming", "fall down and shaking"),
+headache with vision 11 / 15 ("everything look dark", "vision is not clear"), reduced movement
+11 / 15, severe belly pain 11 / 15 at the urgent level ("like knife", "no gree stop").
+
+**The 5 false reassurances**: 4 reduced-movement reports got the movement card, and one Pidgin
+waters message got the labour card. As on set A, both cards say to go, but the midwife is not
+alerted. Two of the movement misses (g093 "strong yesterday but today nothing at all") are the
+same clause-split flaw as g092 on set A: now seen twice, so it is a design problem, not a
+phrasing gap.
+
+## 2026-11-25: rules after fixing from set B
+
+Changes: reduced movement is now read across the whole message (the baby named in one clause,
+the change in the next), plus "fitting", "foaming", "fall down and shaking", "shaking and
+cannot talk", "head is bursting", "vision is not clear / bad", "everything look dark", "like
+knife", "bad belly pain", "no gree stop", "belle dey cut", "too big" for swelling, "pains every
+N minutes", and spellings "feelin", "wata", "de".
+
+| set | danger recall | urgent recall | false alarms | false reassurance (end to end) |
+|---|---|---|---|---|
+| development | 100.0% | 100.0% | 0 | 0 |
+| my test set | 99.0% | 98.3% | 1 / 193 | 0 |
+| Gemini set A | 100.0% | 100.0% | 5 / 60 | 0 |
+| Gemini set B | 100.0% | 99.0% | 7 / 60 | 0 |
+
+Reading movement across the whole message added no false alarm on any set. The one under-triage
+left, g071 "belly pain since morning and am 9 months pregnant", has no word for severity, though
+Gemini was asked for severe pain; left as "soon". Every set is now a regression gate
+(`tests/test_safety_gate.py`): none is held out any more. **The number to quote for unseen text
+is set B before these fixes: 93.3%.** A third fresh set would measure these fixes; it is
+not run here, so the README does not claim one.

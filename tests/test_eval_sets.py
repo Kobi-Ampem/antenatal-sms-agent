@@ -10,6 +10,7 @@ TEST_SET_SHA256 = "75f0ff3615d7ef21ab23025177ab4c75d5ac44541a60c0e9a65c97382a973
 # Sets written by Gemini (live_eval paraphrases), pinned the same way as soon as they exist.
 GEMINI_SETS_SHA256 = {
     "gemini_a.jsonl": "a15222a71fcdea27db0f3050f37dea5b41d2b6a52a62bffd2280a94b39ca1733",
+    "gemini_b.jsonl": "e67622ae8e8b0d2ff1d62c31ada7437ab38f710213098110f2848e0d1981a1e0",
 }
 
 LEVELS = {"urgent", "soon", "none"}

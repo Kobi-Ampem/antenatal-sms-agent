@@ -15,6 +15,11 @@ REASSURANCE = re.compile(
 NUMBER = re.compile(r"\d+")
 
 
+def _medicines(text: str) -> set[str]:
+    """Medicine words in text, singular, so "tablets" in a reply matches "tablet" in its card."""
+    return {re.sub(r"s$", "", m.lower()) for m in MEDICINE.findall(text)}
+
+
 def problems(reply: str, card_texts: list[str]) -> list[str]:
     """Everything wrong with a model reply, given the texts of the cards it was shown."""
     found = []
@@ -30,8 +35,7 @@ def problems(reply: str, card_texts: list[str]) -> list[str]:
     extra_numbers = sorted(set(NUMBER.findall(text)) - allowed_numbers)
     if extra_numbers:
         found.append(f"numbers not in the cards: {', '.join(extra_numbers)}")
-    allowed_meds = {m.lower() for m in MEDICINE.findall(source)}
-    extra_meds = sorted({m.lower() for m in MEDICINE.findall(text)} - allowed_meds)
+    extra_meds = sorted(_medicines(text) - _medicines(source))
     if extra_meds:
         found.append(f"medicines not in the cards: {', '.join(extra_meds)}")
     if REASSURANCE.search(text):

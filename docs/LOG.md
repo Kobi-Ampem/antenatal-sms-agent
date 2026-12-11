@@ -41,3 +41,29 @@ Real bugs (symptom, root cause, fix, lesson) and failed ideas (with numbers), ne
   check both use it on a single call. A test counts the calls. Calls are also spaced for the
   free tier's per-minute limit, with a retry on HTTP 429 only.
 - **Lesson.** A measurement must observe the thing it claims to measure, not a second sample of it.
+
+## 24 Nov 2026: the validator rejected "tablets" when the card said "tablet"
+
+- **Symptom.** First live reply run: 6 of 101 model replies rejected, all on the iron card, all
+  for "medicines not in the cards: tablets". The replies were faithful to the card.
+- **Root cause.** Medicine words were compared as exact strings, so a plural counted as a new
+  medicine. The fake model only ever echoed the card, so no earlier test could see it.
+- **Fix.** Medicine words are compared in the singular. A test keeps a plural allowed and a new
+  medicine ("paracetamol") still rejected. Rechecked offline on the recorded replies: 101 / 101
+  now pass, no new call needed.
+- **Lesson.** A fake model that always behaves tests the plumbing, not the checks. The checks
+  needed real, varied text.
+
+## 24 to 25 Nov 2026: the rules were tuned to my own phrasings
+
+- **Symptom.** 99.0% danger recall on my test set, 89.4% on 240 messages written by Gemini.
+  Reduced movement: 7 / 15.
+- **Root cause.** I wrote the development set, the test set and the rules, so they share one
+  vocabulary. Gemini wrote Pidgin I had not ("she no feel the baby move", "my wife get fit just
+  now"), and "the baby was kicking a lot but today i feel nothing at all" is split at "but", so
+  no clause had both the baby and the change.
+- **Fix.** Patterns from set A's misses; then a fresh set B, run once: 93.3%. Then patterns from
+  B's misses and reduced movement read across the whole message. All four sets are now a
+  regression gate.
+- **Lesson.** A held-out set written by the same person who writes the rules is only half held
+  out. The number to quote is the one from text the author did not write.

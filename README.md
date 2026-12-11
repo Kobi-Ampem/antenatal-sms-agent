@@ -51,12 +51,30 @@ by its hash; it was run once ([decision 0003](docs/decisions/0003-freeze-the-tes
 | correct answer card for questions | | 92.9% | |
 
 The two missed danger messages were written in Twi, which the rules do not cover (stated in the
-labelling guide in advance). Every number and every error is listed in
-[`experiments/RESULTS.md`](experiments/RESULTS.md).
+labelling guide in advance).
 
-**Still to come, with the Gemini API key:** a test set written by Gemini from descriptions of each
-sign (more independent than one written by the developer), and the share of model replies that
-pass the validator, with a hand audit of 30.
+**On text I did not write, the rules are weaker.** I wrote the test set myself, so I knew its
+phrasings. Gemini then wrote two sets of 240 messages each (labelled by what it was asked to
+write), and each was scored once before any change:
+
+| measure | Gemini set A, before fixes | Gemini set B, fresh, after fixing from A |
+|---|---|---|
+| danger recall | 89.4% (keyword baseline 87.2%) | **93.3%** (keyword baseline 85.0%) |
+| urgent recall | 79.0% | 85.7% |
+| false alarms | 20.0% (baseline 70.0%) | 11.7% (baseline 71.7%) |
+| danger messages answered with a card, not escalated | 9 / 180 | 5 / 180 |
+
+The misses were mostly Pidgin ("she no feel the baby move", "she is fitting and foaming"). Every
+gap found was then fixed and all four sets now sit in the regression gate at 0 false reassurance,
+so **93.3% is the honest figure for unseen text**; the fixes after set B have not been measured
+on a fresh set.
+
+**Live model replies** (`gemini-3.1-flash-lite`, 115 questions): after one validator fix, every
+answered reply passed the checks; 14 calls (12%) failed on the free tier and the card was sent
+instead. A hand audit of 30 replies found none that added a fact, number, medicine or
+reassurance beyond its card.
+
+Every number and every error is listed in [`experiments/RESULTS.md`](experiments/RESULTS.md).
 
 ## What went wrong along the way
 
@@ -72,13 +90,20 @@ Every real bug and failed idea is in [`docs/LOG.md`](docs/LOG.md). The main ones
   escalates) separated "fever" from "I can't leave my bed"; qualifiers are now read across the
   whole message, negation only within the clause.
 - **A page reference in the sources was wrong**, found while reading the next sheet; corrected.
+- **Rules tuned on my own phrasings.** 99% on my test set became 89% on Gemini's. The rules had
+  never seen most Pidgin, and a sentence split at "but" hid "the baby was kicking but today
+  nothing at all" on both Gemini sets.
+- **The validator rejected good replies.** "tablets" counted as a new medicine when the card said
+  "tablet"; a fake model that echoes the card could never have shown it.
+- **The live check audited a different reply from the one it sent**: it called the model twice
+  per question. Found by reading the code before the first real run.
 
 ## Run it
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-pytest                                              # 138 tests, including the safety regression gate
+pytest                                              # 168 tests, including the safety regression gate
 
 python -m ancsms.evaluate --set test --classifier safety --show-misses
 python -m ancsms.evaluate --set test --agent        # end to end: escalations, refusals, reassurance
@@ -86,7 +111,7 @@ python -m ancsms.evaluate --set test --agent        # end to end: escalations, r
 uvicorn ancsms.app:app                              # simulator at http://127.0.0.1:8000/
 
 export GEMINI_API_KEY=...                           # optional: real model replies
-python -m ancsms.live_eval paraphrases              # model-written test set
+python -m ancsms.live_eval paraphrases --name gemini_c   # a new model-written test set
 python -m ancsms.live_eval replies                  # validator pass rate and an audit sample
 ```
 
@@ -97,7 +122,7 @@ Without a key, a deterministic fake model is used and everything except the live
 ```
 src/ancsms/      normalise, safety, scope, cards, validate, llm, agent, reminders, store, app, evaluate
 cards/           the 15 answer cards (one file each, with source)
-eval/            labelling guide, frozen test set, development set
+eval/            labelling guide, frozen test set, development set, Gemini sets A and B
 docs/            sources with quotes, decisions, engineering log, screenshot
 experiments/     RESULTS.md
 ```
@@ -111,7 +136,8 @@ positive pregnancy experience* (2016). Quotes and page numbers are in
 
 ## Limitations
 
-- Synthetic messages, developer-written labels, no clinician review, no real users.
+- Synthetic messages, developer-written or model-written labels, no clinician review, no real
+  users. Real women's messages would be different again from both.
 - English, Ghanaian English and Pidgin only; Twi is not understood (the safety net still applies).
 - Keyword card choice: about 1 in 14 questions gets a safe but unhelpful card.
 - Only synthetic text is ever sent to the model; the free tier's data terms allow Google to use it.

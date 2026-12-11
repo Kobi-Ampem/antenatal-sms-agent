@@ -30,7 +30,7 @@ def _any(patterns):
 # --- vocabulary -------------------------------------------------------------------------
 
 BELLY_PAIN = _any([
-    r"\bbelly\b(?:\s+\w+){0,4}?\s+(?:pain\w*|ache\w*|aching|hurt\w*|cramp\w*|turn)\b",
+    r"\bbelly\b(?:\s+\w+){0,4}?\s+(?:pain\w*|ache\w*|aching|hurt\w*|cramp\w*|turn|dey cut)\b",
     r"\b(?:pain\w*|ache\w*|aching|hurt\w*|cramp\w*)\b(?:\s+\w+){0,4}?\s+belly\b",
 ])
 SEVERE = _any([r"\bsevere\w*\b", r"\bserious\w*\b", r"\btoo much\b", r"\bunbearable\b", r"\bcant bear\b",
@@ -38,10 +38,12 @@ SEVERE = _any([r"\bsevere\w*\b", r"\bserious\w*\b", r"\btoo much\b", r"\bunbeara
                r"\bstrong\b", r"\bhorrible\b", r"\bgetting worse\b", r"\bcant (?:walk|stand)\b",
                r"\bcannot (?:walk|stand)\b", r"\bsharp\b", r"\bpaa\b",
                # Gemini set A: "paining me so much", "like fire", "she is crying", "now e come hard"
-               r"\bso much\b", r"\blike fire\b", r"\bcrying\b", r"\bcome hard\b"])
+               r"\bso much\b", r"\blike fire\b", r"\bcrying\b", r"\bcome hard\b",
+               # Gemini set B: "bad belly pain", "like knife", "no gree stop", "wont stop"
+               r"\bbad (?:belly )?pain\b", r"\bknife\b", r"\bno gree stop\b", r"\bwont stop\b"])
 
 HEADACHE = _any([r"\bheadache\b", r"\bhead (?:is )?(?:aching|paining)\b", r"\bhead dey pain\b",
-                 r"\bhead ache\b", r"\bhead (?:is )?pain\w*\b", r"\bhead dey (?:worry|ache)\b"])
+                 r"\bhead ache\b", r"\bhead (?:is )?pain\w*\b", r"\bhead dey (?:worry|ache)\b", r"\bhead is (?:bursting|splitting)\b"])
 HEADACHE_SEVERE = _any([r"\bsevere\b", r"\bserious\w*\b", r"\bterrible\b", r"\bvery bad\b", r"\bvery strong\b",
                         r"\bstrong\b", r"\bworst\b", r"\bdie\b", r"\bwell well\b", r"\bwont go away\b",
                         r"\bno wan stop\b", r"\bcannot even open\b", r"\bcant even open\b"])
@@ -49,7 +51,8 @@ VISION = _any([r"\bblur\w*\b", r"\bdim\b", r"\bsee(?:ing)? double\b", r"\bdouble
                r"\bsee stars\b", r"\bspots in front\b", r"\bflash\w*\b", r"\bcant see\b", r"\bcannot see\b",
                r"\bnot seeing well\b", r"\bsight is not clear\b", r"\beyes? dey turn\b", r"\bsee light light\b",
                r"\beyes? no dey see\b", r"\beyes? (?:are )?not seeing\b",
-               r"\bno (?:fit |dey )?see well\b", r"\bcant see well\b"])
+               r"\bno (?:fit |dey )?see well\b", r"\bcant see well\b",
+               r"\bno fit see\b", r"\bvision (?:is )?(?:bad|not clear|dark)\b", r"\beverything (?:look|looks|is) dark\b"])
 
 FEVER = _any([r"\bfever\w*\b", r"\btemperature\b", r"\bbody (?:is |dey )?hot\b", r"\bhot body\b",
               r"\bhot and cold\b", r"\bchills\b", r"\bshivering\b", r"\bburning up\b"])
@@ -64,7 +67,9 @@ CONVULSION = _any([r"\bconvuls\w*\b", r"\bseizure\w*\b", r"\bfits\b", r"\b(?:had
                    r"\b(?:lost|lose|losing) (?:consciousness|conscious)\b", r"\bunconscious\b", r"\bnot waking\b",
                    r"\bjerk\w*\b", r"\b(?:shook|shaking) uncontrollably\b", r"\bdey shake\b",
                    r"\bfell (?:down )?(?:and )?(?:was |started )?shaking\b", r"\bshaking and (?:her|his|my) eyes\b",
-                   r"\bshaking all over\b",
+                   r"\bshaking all over\b", r"\bfitting\b", r"\bfoam\w*\b",
+                   r"\b(?:fall|fell|falls) down (?:and )?(?:she |he |is )?shak\w*\b",
+                   r"\bshaking\b(?:\s+\w+){0,3}?\s+(?:cannot|cant|no fit|not) (?:talk|speak|respond|answer)\b",
                    # "my wife get fit just now"; plain "get fit" is exercise, so a time word is required
                    r"\b(?:get|got|catch) (?:a )?fit (?:just now|now|today|again|this morning)\b"])
 
@@ -85,10 +90,11 @@ MOVE_LESS = _any([r"\bnot (?:moving|move|kicking|kick)\b", r"\bno kick\w*\b", r"
                   r"\b(?:dont|do not|cant|cannot) feel\b", r"\bno dey (?:move|kick|feel)\b",
                   r"\b(?:dont|doesnt) move\b", r"\bnot moved\b",
                   # Pidgin "no" before a verb means "not": "she no feel the baby move"
-                  r"\bno feel\b", r"\bfeel nothing\b", r"\bvery (?:little|slow)\b", r"\bnot active\b"])
+                  r"\bno feel\b", r"\bfeel nothing\b", r"\bvery (?:little|slow)\b", r"\bnot active\b",
+                  r"\bnothing at all\b", r"\bnot feeling\b", r"\bslowed\b", r"\bnot up to\b"])
 MOVE_STILL_FINE = re.compile(r"\bnot stop\w*\b|\bnever stop\w*\b")
 
-SWELLING = re.compile(r"\b(?:swell\w*|swollen|puffy|edema|getting big)\b")
+SWELLING = re.compile(r"\b(?:swell\w*|swollen|puffy|edema|getting big|too big)\b")
 BODY_PART = re.compile(r"\b(?:feet|foot|legs?|ankles?|hands?|fingers?|face)\b|\bring no fit enter\b")
 
 WATERS = _any([r"\bwaters?\b(?:\s+\w+){0,3}?\s+(?:broke|broken|break\w*|burst|leak\w*|came out|coming|come out|"
@@ -98,7 +104,8 @@ WATERS = _any([r"\bwaters?\b(?:\s+\w+){0,3}?\s+(?:broke|broken|break\w*|burst|le
                r"\blabour (?:pains? )?(?:has )?started\b", r"\blabour pains\b", r"\bsticky discharge\b",
                r"\bshow with blood\b",
                r"\blabour pains? (?:start\w*|don start)\b", r"\bwater (?:dey|don) (?:run|come|pour)\b",
-               r"\bwater plenty\b", r"\bbaby (?:di|dey) come\b"])
+               r"\bwater plenty\b", r"\bbaby (?:di|dey) come\b",
+               r"\bpains? every \d+ minutes\b"])
 
 FEELS_ILL = _any([r"\bnot (?:feeling|feel) (?:well|fine|good|ok)\b", r"\bdont feel (?:well|fine|good)\b",
                   r"\bnot well\b", r"\bno well\b", r"\bfeel somehow\b",
@@ -176,7 +183,9 @@ def _detect_clause(t: str, whole: str) -> list[Finding]:
         severe = SEVERE.search(whole)
         add("severe_pain" if severe else "abdominal_pain", URGENT if severe else SOON, pain)
 
-    if MOVE_NOUN.search(t) and not MOVE_STILL_FINE.search(t):
+    # The baby can be named in one clause and the change in the next: "the baby was kicking a
+    # lot but today i feel nothing at all" (seen on both Gemini sets).
+    if MOVE_NOUN.search(whole) and not MOVE_STILL_FINE.search(t):
         add("no_movement", URGENT, _first(MOVE_LESS, t))
 
     if not re.search(r"\bvein", t) and BODY_PART.search(t):
