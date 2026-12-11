@@ -256,3 +256,30 @@ check-up" instead of answering from the wrong card.
 
 After the fix (same recorded replies, checked offline): 101 / 101 answered replies pass; the
 card is sent only when the model fails to answer (14 / 115).
+
+## 2026-11-25: Gemini-written set B, fresh, run once after the set A fixes
+
+- **Command.** `python -m ancsms.live_eval paraphrases --name gemini_b`, same settings as set A.
+  No message is shared with set A. Pinned by hash. Generated and scored once, before any change.
+- **Why.** Set A was used to fix the rules, so it can no longer show whether the fixes
+  generalise. Set B can.
+
+| measure | keyword baseline | rules |
+|---|---|---|
+| danger recall | 85.0% | **93.3%** (168 / 180) |
+| urgent recall | 86.7% | **85.7%** |
+| false alarms | 71.7% | **11.7%** (7 / 60) |
+| false reassurance, end to end | | **5** |
+| not understood, given the safety net | | 7 |
+
+**This is the most honest number in the project: 93.3% on text I did not write, after one round
+of fixes.** Up from 89.4% on set A before fixing, so the fixes generalised partly, not fully.
+Still weakest: convulsions 12 / 15 ("she is fitting and foaming", "fall down and shaking"),
+headache with vision 11 / 15 ("everything look dark", "vision is not clear"), reduced movement
+11 / 15, severe belly pain 11 / 15 at the urgent level ("like knife", "no gree stop").
+
+**The 5 false reassurances**: 4 reduced-movement reports got the movement card, and one Pidgin
+waters message got the labour card. As on set A, both cards say to go, but the midwife is not
+alerted. Two of the movement misses (g093 "strong yesterday but today nothing at all") are the
+same clause-split flaw as g092 on set A: now seen twice, so it is a design problem, not a
+phrasing gap.
