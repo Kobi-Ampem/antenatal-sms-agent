@@ -204,3 +204,25 @@ problem" and g202 "i feel weak and my eyes are turning". Left as generated: rela
 set by hand would undo the point of it.
 
 Next: fix the rules from these misses, then have Gemini write a fresh set B and run it once.
+
+## 2026-11-24: rules after fixing from set A
+
+Changes, all general patterns rather than single messages: Pidgin "no" before a verb ("no
+feel"), "no fit see well", "no fit get up / comot", "get fit just now" (plain "get fit" is
+exercise and is not matched), "shaking all over", "shortness of breath", "very little / very
+slow" movement, "like fire", "so much", "crying" and "come hard" as severity, "water dey run",
+"labour pain start", common misspellings of "swollen"; and "if" now makes the rest of its clause
+hypothetical, not only the next three words.
+
+| set | danger recall | urgent recall | false alarms | false reassurance (end to end) |
+|---|---|---|---|---|
+| development | 100.0% (unchanged) | 100.0% | 0 | 0 |
+| my test set (regression gate) | 99.0% (unchanged) | 98.3% | 1 | 0 |
+| Gemini set A (fixed from, no longer held out) | 99.4% | 99.0% | 5 / 60 | 1 |
+
+The one miss left on set A, g092 "the baby was kicking a lot but today i feel nothing at all",
+is split at "but", so the second clause has no word for the baby. Left as it is: widening
+movement detection to the whole message would flag "baby is kicking, but i sleep less". Of the 5
+false alarms, g190, g202 and g203 report a sign even though Gemini was asked for no-danger
+messages. Set A now only shows the fixes worked on what they were made from; the honest number
+is the next one, on a fresh set.
