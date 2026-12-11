@@ -12,7 +12,7 @@
         writes experiments/out/live_replies.jsonl with a random sample marked for a hand audit.
 
 Calls are spaced by --delay seconds (default 5) to stay under the free tier's per-minute limit;
-a rate-limited or overloaded call (HTTP 429 or 503) is retried after a pause before it counts
+a rate-limited, overloaded or timed-out call (HTTP 429, 503) is retried after a pause before it counts
 as an error.
 """
 
@@ -62,7 +62,7 @@ def paced(call, delay: float, retries: int = 3, pause: float = 30.0):
             try:
                 return call(*args)
             except Exception as e:
-                if not re.search(r"\b(?:429|503)\b", str(e)) or attempt == retries:
+                if not re.search(r"\b(?:429|503)\b|Timeout", str(e)) or attempt == retries:
                     raise
                 time.sleep(pause)
     return wrapped
@@ -92,12 +92,17 @@ def generate_paraphrases(writer, per_sign: int) -> list[dict]:
 def gemini_writer():
     from .llm import GeminiModel, ModelError
 
-    model = GeminiModel()
+    # Writing 30 messages takes longer than one SMS reply: a longer timeout than the agent's.
+    model = GeminiModel(timeout=90.0)
 
     def write(prompt: str) -> str:
         body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                 "generationConfig": {"temperature": 1.0, "maxOutputTokens": 4096}}
-        r = model.client.post(model.URL.format(model=model.name), json=body, headers={"x-goog-api-key": model.api_key})
+        try:
+            r = model.client.post(model.URL.format(model=model.name), json=body,
+                                  headers={"x-goog-api-key": model.api_key})
+        except Exception as e:  # network errors and timeouts
+            raise ModelError(f"request failed: {type(e).__name__}") from e
         if r.status_code != 200:
             raise ModelError(f"HTTP {r.status_code}")
         parts = r.json()["candidates"][0]["content"]["parts"]
