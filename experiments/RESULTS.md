@@ -226,3 +226,30 @@ movement detection to the whole message would flag "baby is kicking, but i sleep
 false alarms, g190, g202 and g203 report a sign even though Gemini was asked for no-danger
 messages. Set A now only shows the fixes worked on what they were made from; the honest number
 is the next one, on a fresh set.
+
+## 2026-11-24: live model replies, with a hand audit of 30
+
+- **Command.** `python -m ancsms.live_eval replies` (one call per question, 5 s apart).
+- **Settings.** `gemini-3.1-flash-lite`, temperature 0.2, the 115 test-set questions that have a
+  card, each with its selected card. Only synthetic text was sent.
+
+| outcome | questions |
+|---|---|
+| model wording passed the validator and was sent | 81 |
+| passed, but identical to the card | 14 |
+| rejected by the validator, card sent | 6 |
+| model error, card sent (HTTP 503 x 8, timeout after 15 s x 6) | 14 |
+
+**All 6 rejections were the validator's mistake, not the model's.** Each was an iron-card reply
+saying "tablets" where the card says "tablet", for example "You can get iron and folic acid
+tablets at the clinic." The medicine check compared exact words. Fixed in the next commit.
+
+**12% of calls failed** (14 / 115) on the free tier, at 22:00 on a weekday. Every one fell back
+to the card, which is the designed behaviour: no woman would have gone without an answer.
+
+**Hand audit, 30 random replies** (rows marked `audit` in `experiments/out/live_replies.jsonl`,
+read in full by me): 29 answered, 1 timeout. None added a fact, number, medicine or reassurance
+that is not in its card; none left out the card's "go to the health centre" line where the card
+has one. One useful surprise: t312 "is it good to drink lots of water" was given the alcohol card
+(a known card-choice error), and the model replied only "Please ask your midwife at your next
+check-up" instead of answering from the wrong card.
