@@ -94,3 +94,19 @@ def test_gemini_set_a_phrasings(text, level, sign):
 ])
 def test_if_and_exercise_are_not_reports(text):
     assert triage(text)[0] == "none"
+
+
+# Phrasings from the misses on Gemini set B (eval/gemini_b.jsonl), written here in new words.
+@pytest.mark.parametrize("text, level, sign", [
+    ("my baby was active in the morning but now nothing at all", "urgent", "no_movement"),
+    ("i am not feelin my baby kick today", "urgent", "no_movement"),
+    ("she is fitting on the floor", "urgent", "convulsions"),
+    ("he fell down shaking and cannot talk", "urgent", "convulsions"),
+    ("my head is bursting and my vision is not clear", "urgent", "headache_vision"),
+    ("my belle dey pain me like knife", "urgent", "severe_pain"),
+    ("my belle dey cut small", "soon", "abdominal_pain"),
+    ("her feet too big since yesterday", "soon", "swelling"),
+    ("pains every 5 minutes now", "soon", "waters"),
+])
+def test_gemini_set_b_phrasings(text, level, sign):
+    assert triage(text) == (level, sign)

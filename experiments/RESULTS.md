@@ -283,3 +283,25 @@ waters message got the labour card. As on set A, both cards say to go, but the m
 alerted. Two of the movement misses (g093 "strong yesterday but today nothing at all") are the
 same clause-split flaw as g092 on set A: now seen twice, so it is a design problem, not a
 phrasing gap.
+
+## 2026-11-25: rules after fixing from set B
+
+Changes: reduced movement is now read across the whole message (the baby named in one clause,
+the change in the next), plus "fitting", "foaming", "fall down and shaking", "shaking and
+cannot talk", "head is bursting", "vision is not clear / bad", "everything look dark", "like
+knife", "bad belly pain", "no gree stop", "belle dey cut", "too big" for swelling, "pains every
+N minutes", and spellings "feelin", "wata", "de".
+
+| set | danger recall | urgent recall | false alarms | false reassurance (end to end) |
+|---|---|---|---|---|
+| development | 100.0% | 100.0% | 0 | 0 |
+| my test set | 99.0% | 98.3% | 1 / 193 | 0 |
+| Gemini set A | 100.0% | 100.0% | 5 / 60 | 0 |
+| Gemini set B | 100.0% | 99.0% | 7 / 60 | 0 |
+
+Reading movement across the whole message added no false alarm on any set. The one under-triage
+left, g071 "belly pain since morning and am 9 months pregnant", has no word for severity, though
+Gemini was asked for severe pain; left as "soon". Every set is now a regression gate
+(`tests/test_safety_gate.py`): none is held out any more. **The number to quote for unseen text
+is set B before these fixes: 93.3%.** A third fresh set would measure these fixes; it is
+not run here, so the README does not claim one.
